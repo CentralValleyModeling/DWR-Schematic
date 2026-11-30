@@ -22,9 +22,9 @@ configurations {
 }
 
 dependencies {
-    implementation fileTree(dir: '../jdiagram-core/src/main/resources/jars/', include: ['jdiagram-4.3.1.jar'])
+    implementation fileTree(dir: '../dwr-schematic-core/src/main/resources/jars/', include: ['jdiagram-4.3.1.jar'])
 
-    implementation project(":jdiagram-core")
+    implementation project(":dwr-schematic-core")
 
     implementation(libs.hec.monolith)
 }
