@@ -1,18 +1,21 @@
 package gov.ca.water.jdiagram.core.utils;
 
-import com.mindfusion.diagramming.CustomDraw;
-import com.mindfusion.diagramming.Shape;
-import com.mindfusion.drawing.Brush;
-import com.mindfusion.drawing.DashStyle;
-import com.mindfusion.drawing.Pen;
-import com.mindfusion.drawing.SolidBrush;
 import java.awt.Color;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Properties;
 
-public class AttributeMapper {
+import com.google.common.flogger.FluentLogger;
+import com.mindfusion.diagramming.CustomDraw;
+import com.mindfusion.diagramming.Shape;
+import com.mindfusion.drawing.Brush;
+import com.mindfusion.drawing.DashStyle;
+import com.mindfusion.drawing.Pen;
+import com.mindfusion.drawing.SolidBrush;
+
+public final class AttributeMapper {
+	private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
 	public static class Attribute {
 		public String name;
@@ -28,12 +31,13 @@ public class AttributeMapper {
 	public AttributeMapper() {
 		Properties props = new Properties();
 		try {
-			props.load(getClass().getResourceAsStream("attributemap.props"));
+			props.load(this.getClass().getResourceAsStream("attributemap.props"));
 		} catch (IOException e) {
-			e.printStackTrace();
+			logger.atSevere().withCause(e).log("Failed to load attribute map");
+			return;
 		}
 
-		nameToAttributeMap = new HashMap<String, Attribute>();
+		nameToAttributeMap = new HashMap<>();
 		for (String name : props.stringPropertyNames()) {
 			String value = props.getProperty(name);
 			Attribute attr = new Attribute();
@@ -47,24 +51,18 @@ public class AttributeMapper {
 	}
 
 	public Brush parseBrush(String value) {
-		if (value == null || value.trim().equals("")) {
+		if (value == null || value.trim().isEmpty()) {
 			return null;
 		}
 		String[] fields = value.trim().split("\\|");
-		if (fields == null) {
-			return null;
-		}
 		return new SolidBrush(parseColor(fields[3]));
 	}
 
 	public Pen parsePen(String value) {
-		if (value == null || value.trim().equals("")) {
+		if (value == null || value.trim().isEmpty()) {
 			return null;
 		}
 		String[] fields = value.trim().split("\\|");
-		if (fields == null) {
-			return null;
-		}
 		Color c = parseColor(fields[0]);
 		DashStyle s = parseStyle(fields[1]);
 		float width = Float.parseFloat(fields[2]);
@@ -78,26 +76,23 @@ public class AttributeMapper {
 		if (c == null) {
 			return "";
 		}
-		return String.format("(%03d,%03d,%03d)", c.getRed(), c.getGreen(), c
-				.getBlue());
+		return String.format("(%03d,%03d,%03d)", c.getRed(), c.getGreen(), c.getBlue());
 	}
 
 	public Color parseColor(String value) {
 		String[] rgb = value.substring(1, value.length() - 1).split(",");
-		return new Color(Integer.parseInt(rgb[0]), Integer.parseInt(rgb[1]),
-				Integer.parseInt(rgb[2]));
+		return new Color(Integer.parseInt(rgb[0]), Integer.parseInt(rgb[1]), Integer.parseInt(rgb[2]));
 	}
 
 	public String formatStyle(DashStyle s) {
 		if (s == null) {
 			return "";
 		}
-		return String.format("(%.2f,%s)", s.getDashPhase(), Arrays.toString(s
-				.getDashArray()));
+		return String.format("(%.2f,%s)", s.getDashPhase(), Arrays.toString(s.getDashArray()));
 	}
 
 	public DashStyle parseStyle(String value) {
-		if (value == null || value.trim().equals("")) {
+		if (value == null || value.trim().isEmpty()) {
 			return null;
 		}
 		String[] fields = value.substring(1, value.length() - 1).split(",\\[");
@@ -107,7 +102,7 @@ public class AttributeMapper {
 	}
 
 	public float[] parseFloatArray(String value) {
-		if (value == null || value.trim().equals("")) {
+		if (value == null || value.trim().isEmpty()) {
 			return null;
 		}
 		String[] fields = value.split(",");
@@ -117,43 +112,26 @@ public class AttributeMapper {
 		}
 		return array;
 	}
-	
+
 	public Shape parseShape(String value){
-		if (value == null || value.trim().equals("")) {
+		if (value == null || value.trim().isEmpty()) {
 			return null;
 		}
 		String[] fields = value.trim().split("\\|");
-		if (fields == null) {
-			return null;
-		}
 		return Shape.fromId(fields[4]);
 	}
-	
+
 	public String formatShape(Shape s){
 		return s.getId();
 	}
-	
+
 	public CustomDraw parseCustomDraw(String value){
-		if (value == null || value.trim().equals("")) {
+		if (value == null || value.trim().isEmpty()) {
 			return CustomDraw.None;
 		}
-		String[] fields = value.trim().split("\\|");
-		if (fields == null) {
-			return CustomDraw.None;
-		}
-		/*
-		int d=Integer.parseInt(fields[5]);
-		
-		if(d == CustomDraw.Additional){
-			return d;
-		}
-		
-		return CustomDraw.None;
-		*/
-		
 		return CustomDraw.Additional;
 	}
-	
+
 	public String formatCustomDraw(CustomDraw customdraw){
 		return String.format("%d", customdraw);
 	}
@@ -161,7 +139,7 @@ public class AttributeMapper {
 	public String getAttributeName(Pen p, Brush b, Shape s, CustomDraw customdraw) {
 		for (String name : nameToAttributeMap.keySet()) {
 			Attribute attr = nameToAttributeMap.get(name);
-			if (isSame(attr.pen, p) && isSame(attr.brush, b) && isSame(attr.shape,s) && attr.customdraw == customdraw) {
+			if (isSame(attr.pen, p) && isSame(attr.brush, b) && isSame(attr.shape, s) && attr.customdraw == customdraw) {
 				return name;
 			}
 		}
@@ -172,10 +150,9 @@ public class AttributeMapper {
 		if (brush1 == null) {
 			return brush2 == null;
 		} else {
-			return brush2 != null
-					&& (brush1 instanceof SolidBrush && brush2 instanceof SolidBrush)
+			return (brush1 instanceof SolidBrush && brush2 instanceof SolidBrush)
 					&& isSame(((SolidBrush) brush1).getColor(),
-							((SolidBrush) brush2).getColor());
+					((SolidBrush) brush2).getColor());
 		}
 	}
 
@@ -185,7 +162,7 @@ public class AttributeMapper {
 		} else {
 			return pen2 != null
 					&& (isSame(pen1.getColor(), pen2.getColor()) && isSame(pen1
-							.getDashStyle(), pen2.getDashStyle()) && pen1.getWidth() == pen2.getWidth());
+					.getDashStyle(), pen2.getDashStyle()) && pen1.getWidth() == pen2.getWidth());
 		}
 
 	}
@@ -196,8 +173,8 @@ public class AttributeMapper {
 		} else {
 			return c2 != null
 					&& (c1.getRed() == c2.getRed()
-							&& c1.getGreen() == c2.getGreen() && c1.getBlue() == c2
-							.getBlue());
+					&& c1.getGreen() == c2.getGreen() && c1.getBlue() == c2
+					.getBlue());
 		}
 	}
 
@@ -207,10 +184,9 @@ public class AttributeMapper {
 		} else {
 			return s2 != null
 					&& (s1.getDashPhase() == s2.getDashPhase() && isSame(s1
-							.getDashArray(), s2.getDashArray()));
+					.getDashArray(), s2.getDashArray()));
 		}
 	}
-	
 
 	public boolean isSame(float[] a1, float[] a2) {
 		if (a1 == null) {
@@ -232,7 +208,7 @@ public class AttributeMapper {
 			return isSame;
 		}
 	}
-	
+
 	public boolean isSame(Shape shape1, Shape shape2) {
 		if (shape1 == null) {
 			return shape2 == null;
@@ -240,11 +216,9 @@ public class AttributeMapper {
 			return shape2 != null
 					&& (formatShape(shape1).compareTo(formatShape(shape2)) == 0);
 		}
-
 	}
 
 	public Attribute getAttribute(String attributeName) {
 		return nameToAttributeMap.get(attributeName);
 	}
-
 }

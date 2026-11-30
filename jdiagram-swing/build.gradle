@@ -22,7 +22,7 @@ configurations {
 }
 
 dependencies {
-    implementation fileTree(dir: '../jdiagram-legacy/src/main/resources/jars/', include: ['jdiagram-4.3.1.jar'])
+    implementation fileTree(dir: '../jdiagram-core/src/main/resources/jars/', include: ['jdiagram-4.3.1.jar'])
 
     implementation project(":jdiagram-core")
 
