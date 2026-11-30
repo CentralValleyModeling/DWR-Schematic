@@ -103,7 +103,7 @@ import org.eclipse.ui.views.properties.PropertyDescriptor;
  * This view represents the schematic drawing
  */
 
-public abstract class SchematicBase extends ViewPart {
+public abstract class SchematicPanel extends ViewPart {
 
 	/**
 	 * The ID of the view as specified by the extension.
@@ -171,7 +171,7 @@ public abstract class SchematicBase extends ViewPart {
 	/**
 	 * The constructor.
 	 */
-	public SchematicBase() {
+	public SchematicPanel() {
 	}
 
 	/**
@@ -823,7 +823,7 @@ public abstract class SchematicBase extends ViewPart {
 			}).start();
 		}
 	}
-	
+
 	public void updateValues(int index, String date, Rectangle2D.Float visibleRect){
 		Hashtable<String, String>[] values = null;
 		Hashtable<String, Object> visibleNodes = getVisibleNodes(visibleRect);
@@ -1870,7 +1870,7 @@ public abstract class SchematicBase extends ViewPart {
 		return contentPane;
 	}
 	
-	public SchematicBase getSchematic(){
+	public SchematicPanel getSchematic(){
 		return this;
 	}
 }
