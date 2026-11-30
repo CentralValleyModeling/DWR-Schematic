@@ -15,9 +15,9 @@ sample schematic with synthetic monthly series for four studies.
 **Launch it manually** (IntelliJ: use the shared *Harness* run configurations):
 
 ```
-gradlew :jdiagram-swing:runHarness                              # SchematicView (read-only)
-gradlew :jdiagram-swing:runHarness -PharnessArgs="--editor"     # SchematicEditor
-gradlew :jdiagram-swing:runHarness -PharnessArgs="--dir C:/temp/harness"
+gradlew :dwr-schematic-swing:runHarness                              # SchematicView (read-only)
+gradlew :dwr-schematic-swing:runHarness -PharnessArgs="--editor"     # SchematicEditor
+gradlew :dwr-schematic-swing:runHarness -PharnessArgs="--dir C:/temp/harness"
 ```
 
 The side panel has controls for units, Base/Diff mode, selected studies and debug flags, plus Overview,
@@ -27,7 +27,7 @@ Properties and an event log of every host/presenter callback. Add `-PmindfusionL
 excluded from `gradlew test` and CI):
 
 ```
-gradlew :jdiagram-swing:uiTest
+gradlew :dwr-schematic-swing:uiTest
 ```
 
 `SchematicViewUiTest` covers the toolbar, date selection and value labels, diff mode, decimals, long-term
@@ -40,7 +40,7 @@ against `SchematicEditor` and adds editor checks (toolbar, edit setup, copy, ali
 
 **What was done**
 
-- Migrated the complete `jdiagram` module from the `wrims-gui` repository into the standalone `jdiagram` repository.
+- Migrated the complete `jdiagram` module from the `wrims-gui` repository into the standalone `dwr-schematic` repository.
 - Preserved the original source code, directory structure, configuration files, and resources.
 - Performed a file-level comparison between the original module and the standalone repository to verify migration integrity.
 
@@ -50,7 +50,7 @@ against `SchematicEditor` and adds editor checks (toolbar, edit setup, copy, ali
 
 **Destination Repository**
 
-[Standalone JDiagram — Initial Commit](https://github.com/CentralValleyModeling/jdiagram/tree/a569f1490494b47d9ba6ca3e4d8f3145024376f1)
+[Standalone DWR-Schematic — Initial Commit](https://github.com/CentralValleyModeling/DWR-Schematic/tree/a569f1490494b47d9ba6ca3e4d8f3145024376f1)
 
 **Verification**
 
@@ -67,11 +67,11 @@ The JDiagram module was successfully migrated to the standalone repository with 
 
 The following references provide traceability to the original implementation and the extracted version:
 
-| Reference | Commit |
-|---|---|
-| Original WRIMS GUI module | `53a4af02` |
-| Standalone JDiagram repository | `a569f149` |
-| Migration verification date | October 29, 2026 |
+| Reference                           | Commit |
+|-------------------------------------|---|
+| Original WRIMS GUI module           | `53a4af02` |
+| Standalone DWR-Schematic repository | `a569f149` |
+| Migration verification date         | October 29, 2026 |
 
 Future developers can use these references to review the original implementation, understand the initial extraction, and trace subsequent changes.
 

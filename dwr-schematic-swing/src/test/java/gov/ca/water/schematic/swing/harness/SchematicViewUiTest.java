@@ -55,7 +55,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * Drives the read-only {@code SchematicView} through {@link HarnessFrame}. Run with
- * {@code gradlew :jdiagram-swing:uiTest}; skipped automatically on headless machines.
+ * {@code gradlew :dwr-schematic-swing:uiTest}; skipped automatically on headless machines.
  * <p>
  * {@link SchematicEditorUiTest} re-runs every test here against {@code SchematicEditor} by overriding
  * {@link #editor()}, then adds editor-only checks.
@@ -79,7 +79,7 @@ class SchematicViewUiTest
 		assumeFalse(GraphicsEnvironment.isHeadless(), "UI tests need a display");
 		previousHandler = Thread.getDefaultUncaughtExceptionHandler();
 		Thread.setDefaultUncaughtExceptionHandler((t, e) -> uncaught.add(e));
-		prefs = Preferences.userRoot().node("gov/ca/water/jdiagram/harness-test/" + UUID.randomUUID());
+		prefs = Preferences.userRoot().node("gov/ca/water/schematic/harness-test/" + UUID.randomUUID());
 		harness = onEdt(() -> {
 			HarnessFrame f = HarnessFrame.create(editor(), tempDir.toFile(), prefs);
 			f.setVisible(true);

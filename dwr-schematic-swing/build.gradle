@@ -35,7 +35,7 @@ tasks.register('runHarness', JavaExec) {
     group = 'application'
     description = 'Launches the interactive Swing UI harness. Use -PharnessArgs="--editor" to open the SchematicEditor.'
     classpath = sourceSets.harness.runtimeClasspath
-    mainClass = 'gov.ca.water.jdiagram.swing.harness.HarnessApp'
+    mainClass = 'gov.ca.water.schematic.swing.harness.HarnessApp'
     def harnessArgs = findProperty('harnessArgs')?.toString()?.trim()
     if (harnessArgs) {
         args harnessArgs.split(/\s+/)
@@ -47,7 +47,7 @@ tasks.register('runHarness', JavaExec) {
 }
 
 // UI tests open real windows; keep them out of the default `test` task (which also runs in CI)
-// and run them on demand with `gradlew :jdiagram-swing:uiTest`.
+// and run them on demand with `gradlew :dwr-schematic-swing:uiTest`.
 test {
     useJUnitPlatform {
         excludeTags 'ui'

@@ -66,7 +66,7 @@ public final class HarnessFrame extends JFrame
 	private final JPanel overviewHolder = new JPanel(new BorderLayout());
 
 	private HarnessFrame(boolean editor, File workDir, Preferences preferences) {
-		super(editor ? "jdiagram harness - SchematicEditor" : "jdiagram harness - SchematicView");
+		super(editor ? "dwr-schematic harness - SchematicEditor" : "dwr-schematic harness - SchematicView");
 		this.editor = editor;
 		this.workDir = workDir;
 		this.dataSource = new MockSchematicDataSource(workDir, sampleData, preferences);
