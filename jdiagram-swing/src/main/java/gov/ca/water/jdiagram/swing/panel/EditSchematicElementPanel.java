@@ -1,46 +1,58 @@
 package gov.ca.water.jdiagram.swing.panel;
 
-import com.mindfusion.diagramming.DiagramItem;
-import com.mindfusion.diagramming.DiagramLink;
-import com.mindfusion.diagramming.Shape;
-import com.mindfusion.diagramming.ShapeNode;
 import java.awt.Color;
 import java.awt.GridLayout;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-public class EditSchematicElementPanel extends JPanel{
-	private JLabel colorLabel;
-	private JLabel shapeLabel;
-	private JComboBox shapeBox;
-	private JComboBox colorBox;
-	public EditSchematicElementPanel(){
+import com.google.common.flogger.FluentLogger;
+import com.mindfusion.diagramming.DiagramItem;
+import com.mindfusion.diagramming.DiagramLink;
+import com.mindfusion.diagramming.Shape;
+import com.mindfusion.diagramming.ShapeNode;
+
+public class EditSchematicElementPanel extends JPanel {
+	private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+	private static final String TRIANGLE = "Triangle";
+	private static final String RECTANGLE = "Rectangle";
+	private static final String CIRCLE = "Circle";
+	private static final String ELLIPSE = "Ellipse";
+	private static final String ALTERNATIVE = "Alternative";
+
+	private final JLabel colorLabel;
+	private final JLabel shapeLabel;
+	private final JComboBox<String> shapeBox;
+	private final JComboBox<Color> colorBox;
+
+	public EditSchematicElementPanel() {
 		setLayout(new GridLayout(2,2));
-		add(colorLabel = new JLabel("Color: "));
-		add(colorBox = new JComboBox());
+		colorLabel = new JLabel("Color: ");
+		add(colorLabel);
+		colorBox = new JComboBox<>();
+		add(colorBox);
 		colorBox.addItem(Color.red);
 		colorBox.addItem(Color.blue);
 		colorBox.addItem(Color.green);
 		colorBox.addItem(Color.magenta);
-		add(shapeLabel=new JLabel("Shape: "));
-		add(shapeBox = new JComboBox());
-		shapeBox.addItem("Rectangle");
-		shapeBox.addItem("Circle");
-		shapeBox.addItem("Triangle");
+		shapeLabel = new JLabel("Shape: ");
+		add(shapeLabel);
+		shapeBox = new JComboBox<>();
+		add(shapeBox);
+		shapeBox.addItem(RECTANGLE);
+		shapeBox.addItem(CIRCLE);
+		shapeBox.addItem(TRIANGLE);
 	}
-	
-	public void setDiagramItem(DiagramItem item){
-		if (item instanceof ShapeNode){
-			ShapeNode shapeNode = (ShapeNode) item;
+
+	public void setDiagramItem(DiagramItem item) {
+		if (item instanceof ShapeNode shapeNode) {
 			shapeBox.setVisible(true);
 			shapeLabel.setVisible(true);
 			Shape shape = shapeNode.getShape();
 			setShapeSelected(shape);
 			Color color = shapeNode.getPen().getColor();
 			setColorSelected(color);
-		} else if (item instanceof DiagramLink){
-			DiagramLink link = (DiagramLink) item;
+		} else if (item instanceof DiagramLink link){
 			shapeBox.setVisible(false);
 			shapeLabel.setVisible(false);
 			Color color = link.getPen().getColor();
@@ -52,29 +64,31 @@ public class EditSchematicElementPanel extends JPanel{
 		colorBox.setSelectedItem(color);
 	}
 
+	// TODO: Needs investigation as to intended function
 	private void setShapeSelected(Shape shape) {
 		String id = shape.getId();
-		System.out.println("Shape id: "+id);
-		String shapeName = "Rectangle";
-		if (id.equals("Alternative")){
-			shapeName.equals("Triangle");
-		} else if (id.equals("Ellipse")){
-			shapeName.equals("Circle");
+		logger.atFinest().log("Shape id: " + id);
+		String shapeName = RECTANGLE;
+		if (id.equals(ALTERNATIVE)) {
+			shapeName.equals(TRIANGLE);
+		} else if (id.equals(ELLIPSE)) {
+			shapeName.equals(CIRCLE);
 		}
 		shapeBox.setSelectedItem(shapeName);
 	}
 
+	// TODO: Needs investigation as to intended function
 	public String getShape() {
 		String shapeName = (String) shapeBox.getSelectedItem();
 		String shapeId = shapeName;
-		if (shapeName.equals("Triangle")){
-			shapeId = "Alternative";
-		} else if (shapeName.equals("Circle")){
-			shapeId = "Ellipse";
+		if (shapeName.equals(TRIANGLE)) {
+			shapeId = ALTERNATIVE;
+		} else if (shapeName.equals(CIRCLE)) {
+			shapeId = ELLIPSE;
 		}
 		return shapeId;
 	}
-	
+
 	public Color getColor(){
 		return (Color) colorBox.getSelectedItem();
 	}

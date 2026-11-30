@@ -1,128 +1,131 @@
 package gov.ca.water.jdiagram.swing.toolbars;
 
-import gov.ca.water.hecdssvue.DssPluginCore;
-import gov.ca.water.jdiagram.SchematicPluginCore;
-import gov.ca.water.jdiagram.dialog.AddTimeWindowDialog;
-import gov.ca.water.jdiagram.views.SchematicBase;
-import gov.ca.water.wrims.gui.ide.debugger.core.DebugCorePlugin;
-import gov.ca.water.wrims.gui.ide.tools.TimeOperation;
+import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.awt.Window;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.LineNumberReader;
-import java.util.ArrayList;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.ModifyEvent;
-import org.eclipse.swt.events.ModifyListener;
-import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.layout.GridLayout;
-import org.eclipse.swt.widgets.Combo;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Shell;
-import org.eclipse.ui.IWorkbench;
-import org.eclipse.ui.PlatformUI;
-import org.eclipse.ui.menus.WorkbenchWindowControlContribution;
+import java.nio.charset.StandardCharsets;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
 
-public class DateCombo extends
-    WorkbenchWindowControlContribution {
-	
-	SchematicBase schematicView;
-	private Combo dateList;
-	
-	public DateCombo(SchematicBase schematicBase) {
-		this.schematicView=schematicBase;
+import com.google.common.flogger.FluentLogger;
+import gov.ca.water.jdiagram.core.utils.TimeOps;
+import gov.ca.water.jdiagram.swing.PlatformHarness;
+import gov.ca.water.jdiagram.swing.dialog.AddTimeWindowDialog;
+import gov.ca.water.jdiagram.swing.views.SchematicPanel;
+
+public final class DateCombo {
+	private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
+	private final SchematicPanel schematicView;
+	private final PlatformHarness presenter;
+
+	private JComboBox<String> dateList;
+
+	private JPanel control;
+
+	public DateCombo(SchematicPanel schematicPanel, PlatformHarness presenter) {
+		this.schematicView = schematicPanel;
+		this.presenter = presenter;
 	}
 
-	@Override
-	protected Control createControl(Composite parent) {
-		Composite container = new Composite(parent, SWT.NONE);
-		GridLayout glContainer = new GridLayout(1, false);
-		glContainer.marginTop = 0;
-		glContainer.marginHeight = 0;
-		glContainer.marginWidth = 0;
-		glContainer.marginBottom = 0;
-		container.setLayout(glContainer);
-		GridData glReader = new GridData(SWT.FILL, SWT.CENTER, false, false, 1, 1);
-		glReader.widthHint = 140;
-		glReader.heightHint = 15; 
-		dateList = new Combo(container, SWT.BORDER | SWT.READ_ONLY
-            | SWT.DROP_DOWN);
-		dateList.setLayoutData(glReader);
+	/**
+	 * @return the panel holding the date selector, for placing on a toolbar; created on first access
+	 */
+	public JComponent getControl() {
+		if (control == null) {
+			control = new JPanel(new GridLayout(1, 1));
+			control.setName("dateCombo");
+			control.setOpaque(false);
+			control.add(getDateList());
+			control.setMaximumSize(new Dimension(160, 30));
+		}
+		return control;
+	}
+
+	private JComboBox<String> buildDateList() {
+		dateList = new JComboBox<>();
+		dateList.setName("dateList");
+		dateList.setMaximumSize(new Dimension(160, 30));
 		setDateCombo(10, 1921, 9, 3000);
-		dateList.addModifyListener(new ModifyListener(){
-
-			@Override
-			public void modifyText(ModifyEvent e) {
-				SchematicPluginCore.selIndex=dateList.getSelectionIndex();
-				if (SchematicPluginCore.selIndex>0){
-					SchematicPluginCore.selDate=dateList.getText();
-					if (!DebugCorePlugin.isDebugging){
-						schematicView.refreshValues(0, true);					
-					}else{
-						if (DebugCorePlugin.target !=null){
-							schematicView.refreshValues(1, true);
-						}
+		// Register after populating: JComboBox fires ActionEvents when the first item is added,
+		// which would otherwise pop the "Add time window" dialog on startup.
+		dateList.addActionListener(e -> {
+			schematicView.getBase().getContext().updateSelectedIndex(dateList.getSelectedIndex());
+			if (schematicView.getBase().getContext().getSelectedIndex() > 0){
+				schematicView.getBase().getContext().setSelectedDateOption((String) dateList.getSelectedItem());
+				if (!schematicView.getBase().getContext().getDataSource().isDebugging()) {
+					schematicView.refreshValues(0, true);
+				} else {
+					if (schematicView.getBase().getContext().getDataSource().target() != null) {
+						schematicView.refreshValues(1, true);
 					}
-				}else if (SchematicPluginCore.selIndex==0){
-					final IWorkbench workbench=PlatformUI.getWorkbench();
-					workbench.getDisplay().asyncExec(new Runnable(){
-						public void run(){
-							Shell shell=workbench.getActiveWorkbenchWindow().getShell();
-							AddTimeWindowDialog dialog= new AddTimeWindowDialog(shell, getDateList());
-							dialog.openDialog();
-						}
-					});
 				}
+			} else if (schematicView.getBase().getContext().getSelectedIndex() == 0){
+				presenter.launchDialog(() -> {
+					Window window = presenter.getShell(dateList);
+					JFrame parentFrame = window instanceof JFrame frame ? frame : null;
+					AddTimeWindowDialog dialog = new AddTimeWindowDialog(parentFrame, schematicView.getBase(), getDateList());
+					dialog.openDialog();
+				});
 			}
-			
 		});
-		return container;
-	}
-	
-	public void setDateCombo(int startMonth, int startYear, int endMonth, int endYear){
-		dateList.removeAll();
-		procTWFile();
-		for (int i=0; i<DssPluginCore._schematicTwSelections.size(); i++){
-			dateList.add(DssPluginCore._schematicTwSelections.get(i));
-		}
-		int j=startMonth;
-		for (int i=startYear; i<=endYear; i++){
-			while (j<=12){
-				dateList.add(TimeOperation.getMonthText(j)+" "+i);
-				if (j>=endMonth && i>=endYear){
-					i=endYear+1;
-					j=13;
-				}
-				j=j+1;
-			}
-			j=1;
-		}
-	}
-	
-	public Combo getDateList(){
 		return dateList;
 	}
-	
+
+	public void setDateCombo(int startMonth, int startYear, int endMonth, int endYear) {
+		dateList.removeAllItems();
+		procTWFile();
+		for (int i = 0; i < schematicView.getBase().getContext().getSchematicTwSelections().size(); i++) {
+			dateList.addItem(schematicView.getBase().getContext().getSchematicTwSelections().get(i));
+		}
+		int j = startMonth;
+		for (int i = startYear; i <= endYear; i++){
+			while (j <= 12){
+				dateList.addItem(TimeOps.getMonthText(j) + " " + i);
+				if (j >= endMonth && i >= endYear){
+					i = endYear + 1;
+					j = 13;
+				}
+				j += 1;
+			}
+			j = 1;
+		}
+	}
+
+	/**
+	 * @return the date selector, created and populated on first access
+	 */
+	public JComboBox<String> getDateList(){
+		if (dateList == null) {
+			dateList = buildDateList();
+		}
+		return dateList;
+	}
+
 	public void procTWFile(){
 		try {
-			File file = new File(DebugCorePlugin.dataDir, SchematicPluginCore.twFile);
-			if (!file.exists()){
+			File file = new File(schematicView.getBase().getContext().getDataSource().getDataDir(), schematicView.getBase().getContext().getDataSource().getTwFile());
+			if (!file.exists()) {
 				file.createNewFile();
-			}else{
-				DssPluginCore._schematicTwSelections=new ArrayList<String>();
-				DssPluginCore._schematicTwSelections.add("Add...");
-				FileInputStream fs = new FileInputStream(file.getAbsolutePath());
-				BufferedReader br = new BufferedReader(new InputStreamReader(fs));
-				LineNumberReader reader = new LineNumberReader(br);
-				String line;
-				while((line = br.readLine())!=null){
-					DssPluginCore._schematicTwSelections.add(line);
+			} else {
+				schematicView.getBase().getContext().clearSchematicTwSelections();
+				schematicView.getBase().getContext().getSchematicTwSelections().add("Add...");
+				try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+					String line;
+					while((line = br.readLine()) != null) {
+						schematicView.getBase().getContext().getSchematicTwSelections().add(line);
+					}
 				}
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
+		} catch (IOException e) {
+			logger.atFine().withCause(e).log("Error processing TW file");
 		}
 	}
 }

@@ -1,29 +1,29 @@
 package gov.ca.water.jdiagram.swing.panel;
 
-import com.mindfusion.diagramming.Diagram;
-import com.mindfusion.diagramming.DiagramView;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.geom.Point2D.Float;
+import java.awt.geom.Point2D;
 import javax.swing.BorderFactory;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 
+import com.mindfusion.diagramming.Diagram;
+import com.mindfusion.diagramming.DiagramView;
+
 /**
- * Creates a magnified view of the current diagram view by a default factor of
- * 4.
- * 
- * @author psandhu
- * 
+ * Panel for displaying a magnified view of a diagram.
+ * Creates a magnified view of the current diagram view by a default factor of 4.
  */
-public class MagnifierPanel extends JPanel {
+public final class MagnifierPanel extends JPanel
+{
 	private float zoomLevel = 50;
 	private DiagramView magnifiedView;
-	private DiagramView diagramView;
+	private final DiagramView diagramView;
 	private JScrollPane pane;
 	private JLayeredPane layeredPane;
 
@@ -39,13 +39,13 @@ public class MagnifierPanel extends JPanel {
 		int py = panePoint.y - pane.getHeight() > 0 ? panePoint.y
 				- pane.getHeight() : panePoint.y;
 		pane.setLocation(px, py);
-		Float deviceToDoc = diagramView.deviceToDoc(point);
+		Point2D.Float deviceToDoc = diagramView.deviceToDoc(point);
 		magnifiedView.setZoomFactor(zoomLevel);
 		Point point2 = magnifiedView.docToDevice(deviceToDoc);
 		Rectangle visibleRect = magnifiedView.getVisibleRect();
 		point2.x -= visibleRect.width / 2;
 		point2.y -= visibleRect.height / 2;
-		Float deviceToDoc2 = magnifiedView.deviceToDoc(point2);
+		Point2D.Float deviceToDoc2 = magnifiedView.deviceToDoc(point2);
 		magnifiedView.setScrollX(deviceToDoc2.x);
 		magnifiedView.setScrollY(deviceToDoc2.y);
 		magnifiedView.invalidate();
@@ -62,6 +62,7 @@ public class MagnifierPanel extends JPanel {
 			Diagram d = diagramView.getDiagram();
 			magnifiedView = new DiagramView(d);
 			diagramView.addMouseMotionListener(new MouseAdapter() {
+				@Override
 				public void mouseMoved(MouseEvent evt) {
 					Point point = evt.getPoint();
 					MagnifierPanel.this.setPosition(point);
@@ -70,10 +71,11 @@ public class MagnifierPanel extends JPanel {
 			layeredPane = (JLayeredPane) SwingUtilities.getAncestorOfClass(
 					JLayeredPane.class, diagramView);
 			pane = new JScrollPane(magnifiedView,
-					JScrollPane.VERTICAL_SCROLLBAR_NEVER,
-					JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+					ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
+					ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 			pane.setSize(300, 300);
 			magnifiedView.addMouseMotionListener(new MouseAdapter() {
+				@Override
 				public void mouseMoved(MouseEvent evt) {
 					Point point = SwingUtilities.convertPoint(magnifiedView,
 							evt.getPoint(), MagnifierPanel.this.diagramView);
@@ -83,12 +85,10 @@ public class MagnifierPanel extends JPanel {
 			pane.setBorder(BorderFactory.createRaisedBevelBorder());
 		}
 		if (showing) {
-			layeredPane.add(pane, Integer.valueOf(1), 0);
+			layeredPane.add(pane, 1, 0);
 			layeredPane.moveToFront(pane);
 		} else {
 			layeredPane.remove(pane);
 		}
-
 	}
-
 }

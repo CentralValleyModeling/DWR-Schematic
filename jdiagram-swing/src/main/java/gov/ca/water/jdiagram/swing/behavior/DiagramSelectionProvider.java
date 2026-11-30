@@ -1,51 +1,87 @@
 package gov.ca.water.jdiagram.swing.behavior;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EventListener;
+import java.util.EventObject;
 import java.util.List;
-import org.eclipse.jface.viewers.ISelection;
-import org.eclipse.jface.viewers.ISelectionChangedListener;
-import org.eclipse.jface.viewers.ISelectionProvider;
-import org.eclipse.jface.viewers.SelectionChangedEvent;
-import org.eclipse.jface.viewers.StructuredSelection;
-import org.eclipse.ui.PlatformUI;
+import javax.swing.SwingUtilities;
+import javax.swing.event.EventListenerList;
+
+import com.mindfusion.diagramming.DiagramItem;
+
 /**
- * Provides selection for the schematic view
- * @author psandhu
- *
+ * Provides selection for the schematic view. Left non-final for behavior extension.
  */
-public class DiagramSelectionProvider implements ISelectionProvider {
+public class DiagramSelectionProvider {
+	/** Listener notified when the diagram selection changes (replaces ISelectionChangedListener). */
+	@FunctionalInterface
+	public interface SelectionChangedListener extends EventListener {
+		void selectionChanged(SelectionChangedEvent event);
+	}
 
-    List<ISelectionChangedListener> listeners = new ArrayList<ISelectionChangedListener>();
+	/** Event describing a selection change (replaces JFace SelectionChangedEvent). */
+	public static final class SelectionChangedEvent extends EventObject {
+		private final List<DiagramItem> selection;
 
-    ISelection theSelection = StructuredSelection.EMPTY;
-    public void addSelectionChangedListener(ISelectionChangedListener listener) {
-        listeners.add(listener);
-    }
-
-    public ISelection getSelection() {
-        return theSelection;
-    }
-
-    public void removeSelectionChangedListener(
-            ISelectionChangedListener listener) {
-        listeners.remove(listener);
-    }
-
-    public void setSelection(ISelection selection) {
-        theSelection = selection;
-        final SelectionChangedEvent e = new SelectionChangedEvent(this, selection);
-        Object[] listenersArray = listeners.toArray();
-        
-        for (int i = 0; i < listenersArray.length; i++) {
-            final ISelectionChangedListener l = (ISelectionChangedListener) listenersArray[i];
-            PlatformUI.getWorkbench().getDisplay().asyncExec(new Runnable() {
-				
-				@Override
-				public void run() {
-					l.selectionChanged(e);
-				}
-            }
-			);
+		SelectionChangedEvent(DiagramSelectionProvider source, List<DiagramItem> selection) {
+			super(source);
+			this.selection = selection;
 		}
-    }
+
+		@Override
+		public DiagramSelectionProvider getSource() {
+			return (DiagramSelectionProvider) super.getSource();
+		}
+
+		/** @return the selected items; never null, may be empty */
+		public List<DiagramItem> getSelection() {
+			return selection;
+		}
+
+		/** @return the first selected item, or null if the selection is empty */
+		public DiagramItem getFirstElement() {
+			return selection.isEmpty() ? null : selection.get(0);
+		}
+
+		public boolean isEmpty() {
+			return selection.isEmpty();
+		}
+	}
+
+	private final EventListenerList listeners = new EventListenerList();
+	private volatile List<DiagramItem> theSelection = Collections.synchronizedList(Collections.emptyList());
+
+	public void addSelectionChangedListener(SelectionChangedListener listener) {
+		listeners.add(SelectionChangedListener.class, listener);
+	}
+
+	public void removeSelectionChangedListener(SelectionChangedListener listener) {
+		listeners.remove(SelectionChangedListener.class, listener);
+	}
+
+	/** @return the current selection; never null, may be empty (replaces StructuredSelection.EMPTY) */
+	public List<DiagramItem> getSelection() {
+		return theSelection;
+	}
+
+	/**
+	 * Sets the selection and notifies listeners asynchronously on the EDT.
+	 * Listeners are notified even if the selection is unchanged, matching legacy behavior.
+	 */
+	public void setSelection(List<? extends DiagramItem> selection) {
+		final List<DiagramItem> newSelection = selection == null || selection.isEmpty()
+				? Collections.emptyList()
+				: Collections.unmodifiableList(new ArrayList<DiagramItem>(selection));
+		theSelection = newSelection;
+
+		final SelectionChangedEvent e = new SelectionChangedEvent(this, newSelection);
+		// Snapshot the listeners now, as the legacy code did with listeners.toArray()
+		final SelectionChangedListener[] snapshot =
+				listeners.getListeners(SelectionChangedListener.class);
+
+		for (final SelectionChangedListener listener : snapshot) {
+			SwingUtilities.invokeLater(() -> listener.selectionChanged(e));
+		}
+	}
 }

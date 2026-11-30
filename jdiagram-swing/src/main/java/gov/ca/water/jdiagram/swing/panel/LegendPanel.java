@@ -1,5 +1,18 @@
 package gov.ca.water.jdiagram.swing.panel;
 
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseEvent;
+import java.awt.geom.Rectangle2D;
+import javax.swing.AbstractAction;
+import javax.swing.Icon;
+import javax.swing.JMenuItem;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.KeyStroke;
+
+import com.google.common.flogger.FluentLogger;
 import com.mindfusion.diagramming.Behavior;
 import com.mindfusion.diagramming.Diagram;
 import com.mindfusion.diagramming.DiagramAdapter;
@@ -13,36 +26,28 @@ import com.mindfusion.diagramming.NodeEvent;
 import com.mindfusion.diagramming.NodeValidationEvent;
 import com.mindfusion.diagramming.ShapeNode;
 import com.mindfusion.drawing.Pen;
-import gov.ca.water.jdiagram.ImageUtil;
-import gov.ca.water.jdiagram.views.SchematicBase;
-import gov.ca.water.jdiagram.views.SchematicEditor;
-import java.awt.Graphics2D;
-import java.awt.Point;
-import java.awt.event.ActionEvent;
-import java.awt.event.MouseEvent;
-import java.awt.geom.Point2D;
-import java.awt.geom.Rectangle2D;
-import javax.swing.AbstractAction;
-import javax.swing.Icon;
-import javax.swing.JMenuItem;
-import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
-import javax.swing.KeyStroke;
+import gov.ca.water.jdiagram.swing.utils.ImageUtil;
+import gov.ca.water.jdiagram.swing.views.SchematicEditor;
+import gov.ca.water.jdiagram.swing.views.SchematicPanel;
 
-public class LegendPanel extends JPanel {
-	private Diagram legendDiagram;
-	private DiagramView legendDiagramView;
+/**
+ * Panel for displaying a legend diagram.
+ */
+public final class LegendPanel extends JPanel {
+	private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+	private final transient Diagram legendDiagram;
+	private final transient DiagramView legendDiagramView;
 	private AbstractAction copyAction;
 	private JPopupMenu popupMenu;
-	private DiagramItem clickedItem;
+	private transient DiagramItem clickedItem;
 
-	public LegendPanel(final SchematicBase viewer) {
+	public LegendPanel(final SchematicPanel viewer) {
 		legendDiagram = new Diagram();
 		try {
 			legendDiagram.loadFromXml(getClass().getResourceAsStream(
 					"legend.xml"));
 		} catch (Exception e1) {
-			e1.printStackTrace();
+			logger.atFine().withCause(e1).log("Failed to load legend diagram");
 		}
 		legendDiagramView = new DiagramView(legendDiagram);
 
@@ -55,8 +60,7 @@ public class LegendPanel extends JPanel {
 
 		this.add(legendDiagramView);
 
-		if (viewer instanceof SchematicEditor) {
-			final SchematicEditor editor = (SchematicEditor) viewer;
+		if (viewer instanceof SchematicEditor editor) {
 			Icon copyIcon = ImageUtil.createImageIcon("images/copy.png");
 			copyAction = new AbstractAction("Copy", copyIcon) {
 
@@ -91,20 +95,24 @@ public class LegendPanel extends JPanel {
 				arg0.cancelDrag();
 			}
 
+			@Override
 			public void nodeSelected(NodeEvent e) {
 				e.getNode().setHandlesStyle(HandlesStyle.HatchFrame);
 			}
 
+			@Override
 			public void linkSelected(LinkEvent e) {
 				e.getLink().setSelected(true);
 			}
 
+			@Override
 			public void nodeClicked(NodeEvent e) {
 				if (e.getNode() instanceof ShapeNode) {
 					boxClicked(e);
 				}
 			}
 
+			@Override
 			public void linkClicked(LinkEvent e) {
 				arrowClicked(e);
 			}
@@ -119,29 +127,20 @@ public class LegendPanel extends JPanel {
 						.getWidth() - 16, rect.getHeight() - 16);
 
 				Graphics2D g = e.getGraphics();
-				Pen pen = (Pen) e.getNode().getPen().clone();
+				Pen pen = e.getNode().getPen().clone();
 				pen.setWidth(5);
 				pen.applyTo(g);
 				g.draw(rect);
 			}
-
 		});
 	}
 
 	public void boxClicked(NodeEvent e) {
-		if (e.getMouseButton() == MouseEvent.BUTTON1) {
-		} else if (e.getMouseButton() == MouseEvent.BUTTON3) {
+		if (e.getMouseButton() == MouseEvent.BUTTON3) {
 			e.getNode().setLocked(false);
-			int x;
-			int y;
 
-			Point2D event = e.getPointerPosition();
-			x = (int) event.getX();
-			y = (int) event.getY();
 			Point mousePos = getMousePosition();
 			clickedItem = e.getNode();
-			// shortenPointsMenuItem.setEnabled(false);
-			// display context menu at right mouse click
 			if (popupMenu != null) {
 				popupMenu.show(this, mousePos.x, mousePos.y);
 			}
@@ -149,21 +148,15 @@ public class LegendPanel extends JPanel {
 	}
 
 	public void arrowClicked(LinkEvent e) {
-		if (e.getMouseButton() == MouseEvent.BUTTON1) {
-		} else if (e.getMouseButton() == MouseEvent.BUTTON3) {
+		if(e.getMouseButton() == MouseEvent.BUTTON3)
+		{
 			e.getLink().setLocked(false);
-			int x;
-			int y;
 
-			Point2D event = e.getPointerPosition();
-			x = (int) event.getX();
-			y = (int) event.getY();
 			Point mousePos = getMousePosition();
 
 			clickedItem = e.getLink();
-			// display context menu at right mouse click
-			// shortenPointsMenuItem.setEnabled(true);
-			if (popupMenu != null) {
+			if(popupMenu != null)
+			{
 				popupMenu.show(this, mousePos.x, mousePos.y);
 			}
 		}
