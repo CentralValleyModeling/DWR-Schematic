@@ -1,5 +1,4 @@
 rootProject.name = "jdiagram"
-include 'jdiagram-legacy'
 include 'jdiagram-swing'
 include 'jdiagram-core'
 
