@@ -728,7 +728,113 @@ public class SchematicPanelBase
 		}
 	}
 
-	public void loadAllSchematicVariableData(){
-		// TODO: update once schematic data source is available
+	public void loadAllSchematicVariableData() {
+		// Note: the magic number 4 here accounts for the maximum of 4 studies that can be loaded at one time.
+		// The original pathname map implementation in DssPluginCore also shared a size limit of 4,
+		// but the interface implementation is not limited to 4 studies.
+
+		getContext().clearAllSchematicVariableUnitsCFS();
+		getContext().clearAllSchematicVariableUnitsTAF();
+		getContext().getLongTermAverageDataCFS().clear();
+		getContext().getLongTermAverageDataTAF().clear();
+		getContext().getDataSource().clearSchematicVariableData();
+		for (int kk = 0; kk < 4; kk++) {
+			getContext().getDataSource().getSchematicVariableData(kk).clear();
+			getContext().getAllSchematicVariableUnitsCFS(kk).clear();
+			getContext().getAllSchematicVariableUnitsTAF(kk).clear();
+
+			if (getContext().getSelectedStudy(kk)) {
+				if (getContext().getDataSource().getDvDss(kk) != null) {
+					getContext().getDataSource().getDvDss(kk).setTimeWindow(SchematicContext.TIME_WINDOW);
+				}
+				if (getContext().getDataSource().getSvDss(kk) != null) {
+					getContext().getDataSource().getSvDss(kk).setTimeWindow(SchematicContext.TIME_WINDOW);
+				}
+			}
+		}
+
+		int size = getContext().getAllSchematicVariableNames().size();
+
+		if (size > 0) {
+
+			for (int j = 0; j < size; j++) {
+				String name = getContext().getAllSchematicVariableNames().get(j).toLowerCase();
+				if (getContext().getDataSource().getAllPathNames().containsKey(name)) {
+					String pathName = getContext().getDataSource().getAllPathNames().get(name);
+					for (int i = 0; i < 4; i++) {
+						if (getContext().getSelectedStudy(i)) {
+							HecMath dataSet = null;
+							HecDss dvFile = getContext().getDataSource().getDvDss(i);
+							HecDss svFile = getContext().getDataSource().getSvDss(i);
+							if (dvFile != null) {
+								try {
+									dataSet = dvFile.read(pathName);
+									if (dataSet == null) {
+										readFromSV(svFile, pathName, name, i);
+									} else {
+										getContext().getDataSource().getSchematicVariableData(i).put(name, dataSet);
+										getContext().getAllSchematicVariableUnitsCFS(i).put(name, dataSet.getUnits());
+										getContext().getAllSchematicVariableUnitsTAF(i).put(name, dataSet.getUnits());
+									}
+								} catch (Exception e) {
+									logger.atFine().withCause(e).log("Error reading from DV file, "
+											+ "attempting to read SV file");
+									readFromSV(svFile, pathName, name, i);
+								}
+							} else {
+								logger.atFine().log("DV file is null, attempting to read SV file");
+								readFromSV(svFile, pathName, name, i);
+							}
+						}
+					}
+				} else {
+					for (int i = 0; i < 4; i++) {
+						if (getContext().getSelectedStudy(i)) {
+							HecMath dataSet = null;
+							HecDss dvFile = getContext().getDataSource().getDvDss(i);
+							HecDss svFile = getContext().getDataSource().getSvDss(i);
+
+							String pathName = getContext().getDataSource().getDvPathnameMap(i).get(name);
+							if (pathName != null) {
+								try {
+									dataSet = dvFile.read(pathName);
+									getContext().getDataSource().getSchematicVariableData(i).put(name, dataSet);
+									getContext().getAllSchematicVariableUnitsCFS(i).put(name, dataSet.getUnits());
+									getContext().getAllSchematicVariableUnitsTAF(i).put(name, dataSet.getUnits());
+								} catch (Exception e) {
+									logger.atFine().withCause(e).log("Error reading from DV file");
+								}
+							}
+
+							pathName = getContext().getDataSource().getSvPathnameMap(i).get(name);
+							if (pathName !=null){
+								try {
+									dataSet = svFile.read(pathName);
+									getContext().getDataSource().getSchematicVariableData(i).put(name, dataSet);
+									getContext().getAllSchematicVariableUnitsCFS(i).put(name, dataSet.getUnits());
+									getContext().getAllSchematicVariableUnitsTAF(i).put(name, dataSet.getUnits());
+								} catch (Exception e) {
+									logger.atFine().withCause(e).log("Error reading from SV file");
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private void readFromSV(HecDss svFile, String pathName, String name, int i) {
+		try {
+			HecMath dataSet = svFile.read(pathName);
+			if (dataSet != null){
+
+				getContext().getDataSource().getSchematicVariableData(i).put(name, dataSet);
+				getContext().getAllSchematicVariableUnitsCFS(i).put(name, dataSet.getUnits());
+				getContext().getAllSchematicVariableUnitsTAF(i).put(name, dataSet.getUnits());
+			}
+		} catch (Exception e) {
+			logger.atFine().withCause(e).log("Error reading from SV file");
+		}
 	}
 }

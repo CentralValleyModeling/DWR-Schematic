@@ -38,6 +38,7 @@ public final class SchematicContext {
 	public static final String CFS = "cfs";
 	public static final String TAF = "taf";
 	public static final String BASE = "Base";
+	public static final String TIME_WINDOW = "31Oct1921 2400 30Sep3000 2400";
 
 	public SchematicContext(SchematicDataSource dataSource) {
 		this.dataSource = dataSource;
@@ -192,6 +193,13 @@ public final class SchematicContext {
 	}
 
 	/**
+	 * Clears the string representation of all schematic variable units in CFS (cubic feet/second).
+	 */
+	public void clearAllSchematicVariableUnitsCFS() {
+		unitsCfs.clear();
+	}
+
+	/**
 	 * Retrieves the string representation of all schematic variable units in TAF (thousand acre-feet).
 	 * Formerly DssPluginCore._schematicVariableUnitsTAF
 	 * @param index The index of the schematic variable.
@@ -199,6 +207,13 @@ public final class SchematicContext {
 	 */
 	public Map<String, String> getAllSchematicVariableUnitsTAF(int index) {
 		return unitsTaf.computeIfAbsent(index, i -> new ConcurrentHashMap<>());
+	}
+
+	/**
+	 * Clears the string representation of all schematic variable units in TAF (thousand acre-feet).
+	 */
+	public void clearAllSchematicVariableUnitsTAF() {
+		unitsTaf.clear();
 	}
 
 	/**

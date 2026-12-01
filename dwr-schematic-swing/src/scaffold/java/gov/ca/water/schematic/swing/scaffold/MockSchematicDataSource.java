@@ -1,6 +1,7 @@
 package gov.ca.water.schematic.swing.scaffold;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.prefs.Preferences;
 
 import gov.ca.water.schematic.core.SchematicDataSource;
 
+import hec.heclib.dss.HecDss;
 import hec.hecmath.HecMath;
 
 /**
@@ -150,5 +152,42 @@ public class MockSchematicDataSource implements SchematicDataSource
 	public void showWarning(String message) {
 		warnings.add(message);
 		eventSink.accept("WARNING: " + message);
+	}
+
+	@Override
+	public void clearSchematicVariableData() {
+		sampleData.clearVariableData();
+	}
+
+	/*
+	 * The scaffold has no DSS files: series come straight from SampleData via getSchematicVariableData.
+	 * The pathname maps are empty and the DSS handles null, so SchematicPanelBase.loadAllSchematicVariableData
+	 * finds no pathnames and never attempts a DSS read (a populated map with a null HecDss would only produce
+	 * swallowed NullPointerExceptions).
+	 */
+
+	@Override
+	public Map<String, String> getDvPathnameMap(int index) {
+		return Collections.emptyMap();
+	}
+
+	@Override
+	public Map<String, String> getSvPathnameMap(int index) {
+		return Collections.emptyMap();
+	}
+
+	@Override
+	public Map<String, String> getAllPathNames() {
+		return Collections.emptyMap();
+	}
+
+	@Override
+	public HecDss getDvDss(int index) {
+		return null;
+	}
+
+	@Override
+	public HecDss getSvDss(int index) {
+		return null;
 	}
 }

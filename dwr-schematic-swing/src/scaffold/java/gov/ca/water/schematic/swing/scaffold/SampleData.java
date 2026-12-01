@@ -57,6 +57,10 @@ public final class SampleData
 		}
 	}
 
+	public void clearVariableData() {
+		templates.clear();
+	}
+
 	public Set<String> variableNames() {
 		return Collections.unmodifiableSet(templates.keySet());
 	}

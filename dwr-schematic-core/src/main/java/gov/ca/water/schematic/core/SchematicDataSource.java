@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.prefs.Preferences;
 
+import hec.heclib.dss.HecDss;
 import hec.hecmath.HecMath;
 
 /**
@@ -71,6 +72,45 @@ public interface SchematicDataSource
 	 * @return The data for the schematic variable.
 	 */
 	Map<String, HecMath> getSchematicVariableData(int index);
+
+	/**
+	 * Clears the data for all schematic variables.
+	 */
+	void clearSchematicVariableData();
+
+	/**
+	 * Retrieves the DSS DV file pathname map
+	 * @param index The index of the study
+	 * @return The DSS DV file pathname map
+	 */
+	Map<String, String> getDvPathnameMap(int index);
+
+	/**
+	 * Retrieves the DSS SV file pathname map
+	 * @param index The index of the study
+	 * @return The DSS SV file pathname map
+	 */
+	Map<String, String> getSvPathnameMap(int index);
+
+	/**
+	 * Retrieves the DSS pathname map for all studies
+	 * @return The DSS pathname map for all studies
+	 */
+	Map<String, String> getAllPathNames();
+
+	/**
+	 * Retrieves the DSS DV data
+	 * @param index The index of the study
+	 * @return The DSS DV data
+	 */
+	HecDss getDvDss(int index);
+
+	/**
+	 * Retrieves the DSS SV data
+	 * @param index The index of the study
+	 * @return The DSS SV data
+	 */
+	HecDss getSvDss(int index);
 
 	/**
 	 * Retrieves the time window file path, used to store added time windows between sessions.
