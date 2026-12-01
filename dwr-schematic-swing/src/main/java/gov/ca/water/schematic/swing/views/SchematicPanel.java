@@ -8,6 +8,10 @@ import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.Frame;
 import java.awt.Window;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.geom.Rectangle2D;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -406,17 +410,59 @@ public class SchematicPanel extends JComponent
 				harness.launchFontDialog();
 				FontChooser chooser = new FontChooser(frame, null, false, oldFont);
 				chooser.setFont(oldFont);
-				chooser.setVisible(true);
 
-				Font newFont = chooser.getSelectedFont();
-				getDiagram().setFont(newFont);
-				Diagram diagram = getDiagram();
-				for (DiagramItem item : diagram.items(DiagramItem.class)) {
-					item.setFont(newFont);
-					if (item instanceof ShapeNode) {
-						ShapeNode snode = (ShapeNode) item;
+				// Apply the chosen font exactly once, however the dialog goes away:
+				//  - title-bar X      -> windowClosing
+				//  - OK/Cancel that dispose() the dialog -> windowClosed
+				//  - OK/Cancel that only setVisible(false) -> componentHidden
+				Runnable applyFont = new Runnable() {
+					private boolean applied;
+
+					@Override
+					public void run()
+					{
+						if (applied) {
+							return;
+						}
+						applied = true;
+						Font newFont = chooser.getSelectedFont();
+						if (newFont == null) {
+							return;
+						}
+						Diagram dg = getDiagram();
+						dg.setFont(newFont);
+						for (DiagramItem item : dg.items(DiagramItem.class)) {
+							item.setFont(newFont);
+						}
+						dg.repaint();
 					}
-				}
+				};
+
+				// Listeners must be registered BEFORE setVisible(true): if the dialog is
+				// modal, setVisible blocks until it closes, so a listener added afterward
+				// never sees the close events.
+				chooser.addWindowListener(new WindowAdapter() {
+					@Override
+					public void windowClosing(WindowEvent we)
+					{
+						applyFont.run();
+					}
+
+					@Override
+					public void windowClosed(WindowEvent we)
+					{
+						applyFont.run();
+					}
+				});
+				chooser.addComponentListener(new ComponentAdapter() {
+					@Override
+					public void componentHidden(ComponentEvent ce)
+					{
+						applyFont.run();
+					}
+				});
+
+				chooser.setVisible(true);
 			});
 		});
 
