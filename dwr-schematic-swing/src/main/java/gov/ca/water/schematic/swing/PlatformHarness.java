@@ -100,7 +100,7 @@ public interface PlatformHarness
 	}
 
 	/**
-	 * Retrieves icon loading interface. Provides access to save and load icons.
+	 * Retrieves icon loading interface. Provides access to save and load gov.ca.water.schematic.icons.
 	 * @return The icon loader.
 	 */
 	IconLoad getIconLoader();

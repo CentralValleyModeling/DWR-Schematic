@@ -6,7 +6,7 @@ import javax.swing.ImageIcon;
 import com.google.common.flogger.FluentLogger;
 
 /**
- * Utility class for creating image icons. Left non-final to allow for behavior extension.
+ * Utility class for creating image gov.ca.water.schematic.icons. Left non-final to allow for behavior extension.
  */
 public class ImageUtil {
 	private ImageUtil() {
@@ -16,7 +16,7 @@ public class ImageUtil {
 	private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
 	/** Base package for relative image paths such as {@code "images/copy.png"}. */
-	private static final String RESOURCE_ROOT = "/icons/";
+	private static final String RESOURCE_ROOT = "/gov.ca.water.schematic.icons/";
 
 	/** Returns an ImageIcon, or an empty icon if the path was invalid. */
 	public static ImageIcon createImageIcon(String path) {

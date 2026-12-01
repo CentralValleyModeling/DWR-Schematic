@@ -17,7 +17,7 @@ public final class ActionHelper {
 	}
 
 	public static Icon icon(String resource) {
-		URL url = ActionHelper.class.getResource("/icons/" + resource);
+		URL url = ActionHelper.class.getResource("/gov.ca.water.schematic.icons/" + resource);
 		return url == null ? null : new ImageIcon(url);
 	}
 
