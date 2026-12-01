@@ -1,4 +1,4 @@
-package gov.ca.water.schematic.swing.harness;
+package gov.ca.water.schematic.swing.scaffold;
 
 import java.awt.Component;
 import java.awt.Container;

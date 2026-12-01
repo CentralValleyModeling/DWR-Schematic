@@ -24,15 +24,15 @@ public final class DateCombo {
 	private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
 	private final SchematicPanel schematicView;
-	private final PlatformHarness presenter;
+	private final PlatformHarness platform;
 
 	private JComboBox<String> dateList;
 
 	private JPanel control;
 
-	public DateCombo(SchematicPanel schematicPanel, PlatformHarness presenter) {
+	public DateCombo(SchematicPanel schematicPanel, PlatformHarness platform) {
 		this.schematicView = schematicPanel;
-		this.presenter = presenter;
+		this.platform = platform;
 	}
 
 	/**
@@ -68,8 +68,8 @@ public final class DateCombo {
 					}
 				}
 			} else if (schematicView.getBase().getContext().getSelectedIndex() == 0){
-				presenter.launchDialog(() -> {
-					Window window = presenter.getShell(dateList);
+				platform.launchDialog(() -> {
+					Window window = platform.getShell(dateList);
 					JFrame parentFrame = window instanceof JFrame frame ? frame : null;
 					AddTimeWindowDialog dialog = new AddTimeWindowDialog(parentFrame, schematicView.getBase(), getDateList());
 					dialog.openDialog();

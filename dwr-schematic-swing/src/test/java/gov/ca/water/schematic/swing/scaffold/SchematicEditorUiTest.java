@@ -1,4 +1,4 @@
-package gov.ca.water.schematic.swing.harness;
+package gov.ca.water.schematic.swing.scaffold;
 
 import java.util.List;
 
@@ -9,11 +9,11 @@ import gov.ca.water.schematic.swing.views.SchematicEditor;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.flushEdt;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.node;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.onEdt;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.runOnEdt;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.waitUntil;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.flushEdt;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.node;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.onEdt;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.runOnEdt;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.waitUntil;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -42,12 +42,12 @@ class SchematicEditorUiTest extends SchematicViewUiTest
 	@Test
 	void harnessCreatesEditor() {
 		assertInstanceOf(SchematicEditor.class, schematic());
-		assertTrue(harness.isEditor());
+		assertTrue(scaffold.isEditor());
 	}
 
 	@Test
 	void toolbarAddsEditorActionsAndRemovesDateCombo() throws Exception {
-		List<String> names = onEdt(() -> HarnessSupport.toolbarActionNames(toolBar()));
+		List<String> names = onEdt(() -> ScaffoldSupport.toolbarActionNames(toolBar()));
 		assertTrue(names.containsAll(List.of("Import Attributes", "Export Attributes", "Undo", "Redo", "Copy", "Paste",
 				"Align Vertical", "Align Horizontal")), names::toString);
 		boolean comboOnToolbar = onEdt(() -> schematic().getDateCombo().getDateList().getParent() == toolBar());
@@ -73,9 +73,9 @@ class SchematicEditorUiTest extends SchematicViewUiTest
 		});
 		click("Copy");
 		flushEdt();
-		assertEquals(1, harness.getContext().getDiagramItems().size(), "one node copied");
-		assertInstanceOf(ShapeNode.class, harness.getContext().getDiagramItems().getFirst());
-		assertSame(schematic().getDiagram(), harness.getContext().getDiagram());
+		assertEquals(1, scaffold.getContext().getDiagramItems().size(), "one node copied");
+		assertInstanceOf(ShapeNode.class, scaffold.getContext().getDiagramItems().getFirst());
+		assertSame(schematic().getDiagram(), scaffold.getContext().getDiagram());
 	}
 
 	@Test

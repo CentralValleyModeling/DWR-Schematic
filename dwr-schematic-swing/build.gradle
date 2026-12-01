@@ -4,21 +4,21 @@ plugins {
     id 'library.publishing-conventions'
 }
 
-// Interactive test harness: fake host/data source + a launcher frame. Kept out of the published jar.
+// Interactive test scaffold: fake host/data source + a launcher frame. Kept out of the published jar.
 sourceSets {
-    harness {
+    scaffold {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
     test {
-        compileClasspath += sourceSets.harness.output
-        runtimeClasspath += sourceSets.harness.output
+        compileClasspath += sourceSets.scaffold.output
+        runtimeClasspath += sourceSets.scaffold.output
     }
 }
 
 configurations {
-    harnessImplementation.extendsFrom implementation
-    harnessRuntimeOnly.extendsFrom runtimeOnly
+    scaffoldImplementation.extendsFrom implementation
+    scaffoldRuntimeOnly.extendsFrom runtimeOnly
 }
 
 dependencies {
@@ -31,14 +31,14 @@ dependencies {
 
 def licenseKeyProperty = 'wrims.mindfusion.licenseKey'
 
-tasks.register('runHarness', JavaExec) {
+tasks.register('runScaffold', JavaExec) {
     group = 'application'
-    description = 'Launches the interactive Swing UI harness. Use -PharnessArgs="--editor" to open the SchematicEditor.'
-    classpath = sourceSets.harness.runtimeClasspath
-    mainClass = 'gov.ca.water.schematic.swing.harness.HarnessApp'
-    def harnessArgs = findProperty('harnessArgs')?.toString()?.trim()
-    if (harnessArgs) {
-        args harnessArgs.split(/\s+/)
+    description = 'Launches the interactive Swing UI scaffold. Use -PscaffoldArgs="--editor" to open the SchematicEditor.'
+    classpath = sourceSets.scaffold.runtimeClasspath
+    mainClass = 'gov.ca.water.schematic.swing.scaffold.ScaffoldApp'
+    def scaffoldArgs = findProperty('scaffoldArgs')?.toString()?.trim()
+    if (scaffoldArgs) {
+        args scaffoldArgs.split(/\s+/)
     }
     def key = findProperty('mindfusionLicenseKey')?.toString()
     if (key) {

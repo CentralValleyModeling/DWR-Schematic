@@ -1,4 +1,4 @@
-package gov.ca.water.schematic.swing.harness;
+package gov.ca.water.schematic.swing.scaffold;
 
 import java.awt.Component;
 import java.io.File;
@@ -19,11 +19,11 @@ import gov.ca.water.schematic.swing.utils.IconLoad;
 import gov.ca.water.schematic.swing.views.SchematicOverview;
 
 /**
- * {@link PlatformHarness} for the harness. Every callback is recorded in {@link #getEvents()} so tests can
+ * {@link PlatformHarness} for the scaffold. Every callback is recorded in {@link #getEvents()} so tests can
  * assert that the library asked the host to do something. File dialogs can be scripted with
  * {@link #queueFileDialogResult(String)} so tests never block on a modal chooser.
  */
-public class HarnessPresenter implements PlatformHarness
+public class ScaffoldPresenter implements PlatformHarness
 {
 	public static final String NO_FILE = "\u0000cancel";
 
@@ -39,7 +39,7 @@ public class HarnessPresenter implements PlatformHarness
 	private DiagramView diagramView;
 	private int mtpDecimalPlaces = -1;
 
-	public HarnessPresenter() {
+	public ScaffoldPresenter() {
 		toolBar.setName("schematicToolBar");
 		toolBar.setFloatable(false);
 	}

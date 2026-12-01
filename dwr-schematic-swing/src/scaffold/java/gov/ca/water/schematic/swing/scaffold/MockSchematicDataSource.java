@@ -1,4 +1,4 @@
-package gov.ca.water.schematic.swing.harness;
+package gov.ca.water.schematic.swing.scaffold;
 
 import java.io.File;
 import java.util.HashMap;
@@ -17,13 +17,13 @@ import gov.ca.water.schematic.core.SchematicDataSource;
 import hec.hecmath.HecMath;
 
 /**
- * In-memory {@link SchematicDataSource} for the UI harness. All state is mutable so the harness
+ * In-memory {@link SchematicDataSource} for the UI scaffold. All state is mutable so the scaffold
  * menus and tests can flip units, compare mode, selected studies, etc.
  */
 public class MockSchematicDataSource implements SchematicDataSource
 {
 	public static final String SHAPE_LIB_PATH = "d:/temp/shapes.xml";
-	public static final String TW_FILE = "harness_timewindows.txt";
+	public static final String TW_FILE = "scaffold_timewindows.txt";
 	public static final int STUDY_COUNT = 4;
 
 	private final SampleData sampleData;

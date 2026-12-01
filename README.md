@@ -6,18 +6,18 @@ JDiagram was extracted from the WRIMS GUI repository into a standalone repositor
 
 This README documents the initial migration and provides historical references for future developers.
 
-## UI Test Harness
+## UI Test Scaffold
 
-`dwr-schematic-swing` has a `harness` source set (not included in the published jar) that runs the Swing UI against
+`dwr-schematic-swing` has a `scaffold` source set (not included in the published jar) that runs the Swing UI against
 fake data: an in-memory `SchematicCore`/`SchematicDataSource`, a scripted `PlatformHarness`, and a small built-in
 sample schematic with synthetic monthly series for four studies.
 
-**Launch it manually** (IntelliJ: use the shared *Harness* run configurations):
+**Launch it manually** (IntelliJ: use the shared *Scaffold* run configurations):
 
 ```
-gradlew :dwr-schematic-swing:runHarness                              # SchematicView (read-only)
-gradlew :dwr-schematic-swing:runHarness -PharnessArgs="--editor"     # SchematicEditor
-gradlew :dwr-schematic-swing:runHarness -PharnessArgs="--dir C:/temp/harness"
+gradlew :dwr-schematic-swing:runScaffold                              # SchematicView (read-only)
+gradlew :dwr-schematic-swing:runScaffold -PscaffoldArgs="--editor"     # SchematicEditor
+gradlew :dwr-schematic-swing:runScaffold -PscaffoldArgs="--dir C:/temp/scaffold"
 ```
 
 The side panel has controls for units, Base/Diff mode, selected studies and debug flags, plus Overview,

@@ -1,4 +1,4 @@
-package gov.ca.water.schematic.swing.harness;
+package gov.ca.water.schematic.swing.scaffold;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -9,10 +9,10 @@ import javax.swing.AbstractButton;
 import javax.swing.Action;
 import javax.swing.JToolBar;
 
-/** Component lookup helpers shared by the harness and UI tests. */
-public final class HarnessSupport
+/** Component lookup helpers shared by the scaffold and UI tests. */
+public final class ScaffoldSupport
 {
-	private HarnessSupport() {
+	private ScaffoldSupport() {
 		throw new AssertionError("Utility class");
 	}
 

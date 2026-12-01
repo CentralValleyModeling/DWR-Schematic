@@ -1,4 +1,4 @@
-package gov.ca.water.schematic.swing.harness;
+package gov.ca.water.schematic.swing.scaffold;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -45,11 +45,11 @@ import gov.ca.water.schematic.swing.views.SchematicPanel;
 /**
  * Window that hosts a {@link SchematicPanel} or {@link SchematicEditor} wired to fake data, with side panels
  * for the overview, selected-item properties, an event log of host/presenter callbacks, and controls for
- * the data-source state. Used by {@link HarnessApp} and by the UI tests.
+ * the data-source state. Used by {@link ScaffoldApp} and by the UI tests.
  * <p>
  * Must be created on the EDT via {@link #create(boolean, File, Preferences)}.
  */
-public final class HarnessFrame extends JFrame
+public final class ScaffoldFrame extends JFrame
 {
 	public static final String SAMPLE_XML = "sample-schematic.xml";
 	public static final String SAMPLE_TIME_WINDOW = "OCT1921 - SEP2015";
@@ -59,14 +59,14 @@ public final class HarnessFrame extends JFrame
 	private final transient MockSchematicDataSource dataSource;
 	private final transient SchematicContext context;
 	private final boolean editor;
-	private final transient HarnessPresenter presenter = new HarnessPresenter();
+	private final transient ScaffoldPresenter presenter = new ScaffoldPresenter();
 	private final SchematicPanel schematic;
 	private final DiagramPropertiesTableModel propertiesModel = new DiagramPropertiesTableModel();
 	private final JTextArea log = new JTextArea();
 	private final JPanel overviewHolder = new JPanel(new BorderLayout());
 
-	private HarnessFrame(boolean editor, File workDir, Preferences preferences) {
-		super(editor ? "dwr-schematic harness - SchematicEditor" : "dwr-schematic harness - SchematicView");
+	private ScaffoldFrame(boolean editor, File workDir, Preferences preferences) {
+		super(editor ? "dwr-schematic scaffold - SchematicEditor" : "dwr-schematic scaffold - SchematicView");
 		this.editor = editor;
 		this.workDir = workDir;
 		this.dataSource = new MockSchematicDataSource(workDir, sampleData, preferences);
@@ -133,18 +133,18 @@ public final class HarnessFrame extends JFrame
 	}
 
 	/**
-	 * Creates the harness. Call on the EDT.
+	 * Creates the scaffold. Call on the EDT.
 	 *
 	 * @param editor      true for {@link SchematicEditor}, false for the read-only {@link SchematicPanel}
 	 * @param workDir     scratch directory for the time-window file and sample XML
 	 * @param preferences preference node backing {@code SchematicHost.getPreferences()}
 	 */
-	public static HarnessFrame create(boolean editor, File workDir, Preferences preferences) throws IOException {
+	public static ScaffoldFrame create(boolean editor, File workDir, Preferences preferences) throws IOException {
 		if (!SwingUtilities.isEventDispatchThread()) {
-			throw new IllegalStateException("HarnessFrame must be created on the EDT");
+			throw new IllegalStateException("ScaffoldFrame must be created on the EDT");
 		}
 		prepareWorkDir(workDir);
-		return new HarnessFrame(editor, workDir, preferences);
+		return new ScaffoldFrame(editor, workDir, preferences);
 	}
 
 	/** Writes the time-window file read by DateCombo and a sample schematic for the Open action. */
@@ -222,7 +222,7 @@ public final class HarnessFrame extends JFrame
 		JCheckBox debugging = new JCheckBox("isDebugging()");
 		JCheckBox target = new JCheckBox("target() != null");
 		debugging.addActionListener(e -> dataSource.setDebugging(debugging.isSelected()));
-		target.addActionListener(e -> dataSource.setTarget(target.isSelected() ? "harness-target" : null));
+		target.addActionListener(e -> dataSource.setTarget(target.isSelected() ? "scaffold-target" : null));
 		debug.add(debugging);
 		debug.add(target);
 		panel.add(debug);
@@ -254,7 +254,7 @@ public final class HarnessFrame extends JFrame
 
 	/** Clicks the toolbar button whose action is named {@code name}. */
 	public boolean fireToolbarAction(String name) {
-		return HarnessSupport.findToolbarButton(presenter.getToolBar(), name)
+		return ScaffoldSupport.findToolbarButton(presenter.getToolBar(), name)
 				.map(b -> { b.doClick(); return true; })
 				.orElse(false);
 	}
@@ -319,7 +319,7 @@ public final class HarnessFrame extends JFrame
 		return dataSource;
 	}
 
-	public HarnessPresenter getPresenter() {
+	public ScaffoldPresenter getPresenter() {
 		return presenter;
 	}
 

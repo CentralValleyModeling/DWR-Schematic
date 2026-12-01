@@ -1,4 +1,4 @@
-package gov.ca.water.schematic.swing.harness;
+package gov.ca.water.schematic.swing.scaffold;
 
 import java.awt.Color;
 import java.io.File;
@@ -24,7 +24,7 @@ import hec.hecmath.TimeSeriesMath;
 import hec.io.TimeSeriesContainer;
 
 /**
- * Deterministic synthetic data and a small sample schematic for the harness.
+ * Deterministic synthetic data and a small sample schematic for the scaffold.
  * <p>
  * Series are monthly, end-of-month stamped, OCT1921 through SEP2015 (the CalSim period of record).
  * Flow variables are in CFS, storage variables in TAF, so with the default "CFS" display units no
@@ -108,7 +108,7 @@ public final class SampleData
 			values[i] = expectedValue(name, alt, i);
 		}
 		tsc.values = values;
-		tsc.fullName = "/HARNESS/" + name.toUpperCase() + "/" + (isStorage(name) ? "STORAGE" : "FLOW") + "//1MON/ALT" + alt + "/";
+		tsc.fullName = "/SCAFFOLD/" + name.toUpperCase() + "/" + (isStorage(name) ? "STORAGE" : "FLOW") + "//1MON/ALT" + alt + "/";
 		try {
 			return new TimeSeriesMath(tsc);
 		} catch (HecMathException e) {

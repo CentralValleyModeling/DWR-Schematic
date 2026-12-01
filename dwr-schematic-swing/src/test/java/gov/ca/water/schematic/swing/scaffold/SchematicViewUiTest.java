@@ -1,4 +1,4 @@
-package gov.ca.water.schematic.swing.harness;
+package gov.ca.water.schematic.swing.scaffold;
 
 import java.awt.Color;
 import java.awt.Container;
@@ -33,18 +33,18 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.assertNoUncaught;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.awaitValueRefreshes;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.findAll;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.flushEdt;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.showingDialog;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.valueNode;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.format;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.node;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.onEdt;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.runOnEdt;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.valueText;
-import static gov.ca.water.schematic.swing.harness.UiTestSupport.waitUntil;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.assertNoUncaught;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.awaitValueRefreshes;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.findAll;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.flushEdt;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.showingDialog;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.valueNode;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.format;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.node;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.onEdt;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.runOnEdt;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.valueText;
+import static gov.ca.water.schematic.swing.scaffold.UiTestSupport.waitUntil;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -54,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
- * Drives the read-only {@code SchematicView} through {@link HarnessFrame}. Run with
+ * Drives the read-only {@code SchematicView} through {@link ScaffoldFrame}. Run with
  * {@code gradlew :dwr-schematic-swing:uiTest}; skipped automatically on headless machines.
  * <p>
  * {@link SchematicEditorUiTest} re-runs every test here against {@code SchematicEditor} by overriding
@@ -72,25 +72,25 @@ class SchematicViewUiTest
 	private final List<Throwable> uncaught = Collections.synchronizedList(new ArrayList<>());
 	private Thread.UncaughtExceptionHandler previousHandler;
 	Preferences prefs;
-	HarnessFrame harness;
+	ScaffoldFrame scaffold;
 
 	@BeforeEach
 	void setUp() throws Exception {
 		assumeFalse(GraphicsEnvironment.isHeadless(), "UI tests need a display");
 		previousHandler = Thread.getDefaultUncaughtExceptionHandler();
 		Thread.setDefaultUncaughtExceptionHandler((t, e) -> uncaught.add(e));
-		prefs = Preferences.userRoot().node("gov/ca/water/schematic/harness-test/" + UUID.randomUUID());
-		harness = onEdt(() -> {
-			HarnessFrame f = HarnessFrame.create(editor(), tempDir.toFile(), prefs);
+		prefs = Preferences.userRoot().node("gov/ca/water/schematic/scaffold-test/" + UUID.randomUUID());
+		scaffold = onEdt(() -> {
+			ScaffoldFrame f = ScaffoldFrame.create(editor(), tempDir.toFile(), prefs);
 			f.setVisible(true);
 			return f;
 		});
-		waitUntil("harness window showing", () -> harness.isShowing() && harness.getSchematic().getDiagramView().isShowing());
+		waitUntil("scaffold window showing", () -> scaffold.isShowing() && scaffold.getSchematic().getDiagramView().isShowing());
 		flushEdt();
 		// Values are only written to visible nodes; make sure the whole sample is in view before any test runs
-		runOnEdt(harness::fitDiagramToView);
+		runOnEdt(scaffold::fitDiagramToView);
 		flushEdt();
-		Set<String> visible = onEdt(harness::visibleNodeNames);
+		Set<String> visible = onEdt(scaffold::visibleNodeNames);
 		assertTrue(visible.containsAll(List.of("S_SHSTA", "C_SAC041", "D_BANKS", "D_JONES")),
 				() -> "Sample nodes outside the visible area after fit; visible = " + visible);
 	}
@@ -100,7 +100,7 @@ class SchematicViewUiTest
 		waitUntil("value " + expected + " on " + node.getTextToEdit() + " (study " + studyId + ")",
 				() -> valueText(node, studyId).filter(expected::equals).isPresent(),
 				() -> "shown = " + valueText(node, studyId).orElse("<no label>") + ", visible nodes = "
-						+ harness.visibleNodeNames());
+						+ scaffold.visibleNodeNames());
 	}
 
 	boolean editor() {
@@ -109,7 +109,7 @@ class SchematicViewUiTest
 
 	@AfterEach
 	void tearDown() throws Exception {
-		if (harness != null) {
+		if (scaffold != null) {
 			// Let background value refreshes finish before the preference node they read is removed
 			awaitValueRefreshes();
 			// Dispose every window, including any dialogs the library opened
@@ -120,27 +120,27 @@ class SchematicViewUiTest
 			});
 		}
 		if (prefs != null) {
-			HarnessFrame.removePreferences(prefs);
+			ScaffoldFrame.removePreferences(prefs);
 		}
 		Thread.setDefaultUncaughtExceptionHandler(previousHandler);
-		if (harness != null) {
+		if (scaffold != null) {
 			assertNoUncaught(uncaught);
-			assertTrue(harness.getDataSource().getErrors().isEmpty(), () -> "Host reported errors: " + harness.getDataSource().getErrors());
+			assertTrue(scaffold.getDataSource().getErrors().isEmpty(), () -> "Host reported errors: " + scaffold.getDataSource().getErrors());
 		}
 	}
 
 	SchematicPanel schematic() {
-		return harness.getSchematic();
+		return scaffold.getSchematic();
 	}
 
 	JToolBar toolBar() {
-		return harness.getPresenter().getToolBar();
+		return scaffold.getPresenter().getToolBar();
 	}
 
 	AbstractButton button(String actionName) {
-		return HarnessSupport.findToolbarButton(toolBar(), actionName)
+		return ScaffoldSupport.findToolbarButton(toolBar(), actionName)
 				.orElseThrow(() -> new AssertionError("No toolbar action " + actionName + " in "
-						+ HarnessSupport.toolbarActionNames(toolBar())));
+						+ ScaffoldSupport.toolbarActionNames(toolBar())));
 	}
 
 	void click(String actionName) throws Exception {
@@ -151,17 +151,17 @@ class SchematicViewUiTest
 
 	@Test
 	void toolbarContainsViewerActions() throws Exception {
-		List<String> names = onEdt(() -> HarnessSupport.toolbarActionNames(toolBar()));
+		List<String> names = onEdt(() -> ScaffoldSupport.toolbarActionNames(toolBar()));
 		assertTrue(names.containsAll(List.of("Open", "Save As", "Zoom In", "Zoom Out", "Zoom 100",
 				"Zoom to Rectangular", "Magnifier", "Font", "Decimal", "TAF Type", "Backward", "Forward")), names::toString);
-		assertTrue(onEdt(() -> HarnessSupport.find(toolBar(), SearchText.class, null).isPresent()), "search control on toolbar");
+		assertTrue(onEdt(() -> ScaffoldSupport.find(toolBar(), SearchText.class, null).isPresent()), "search control on toolbar");
 	}
 
 	@Test
 	void schematicContainsNoHeavyweightComponents() throws Exception {
 		// A heavyweight AWT component under the diagram leaves grey boxes where lightweight popups (the date
 		// combo list, editor context menus) were drawn over it
-		List<String> heavyweight = onEdt(() -> findAll(harness.getContentPane(), java.awt.Component.class).stream()
+		List<String> heavyweight = onEdt(() -> findAll(scaffold.getContentPane(), java.awt.Component.class).stream()
 				.filter(c -> !c.isLightweight())
 				.map(c -> c.getClass().getName())
 				.toList());
@@ -170,9 +170,9 @@ class SchematicViewUiTest
 
 	@Test
 	void overviewIsCreatedAndHandedToPresenter() {
-		assertNotNull(harness.getPresenter().getOverview(), "SchematicPanel should pass a non-null overview to launchViewPart");
-		assertSame(schematic().getOverview(), harness.getPresenter().getOverview());
-		assertSame(schematic().getDiagramView(), harness.getPresenter().getDiagramView());
+		assertNotNull(scaffold.getPresenter().getOverview(), "SchematicPanel should pass a non-null overview to launchViewPart");
+		assertSame(schematic().getOverview(), scaffold.getPresenter().getOverview());
+		assertSame(schematic().getDiagramView(), scaffold.getPresenter().getDiagramView());
 		assertNotNull(schematic().getOverview().getOverview());
 	}
 
@@ -181,7 +181,7 @@ class SchematicViewUiTest
 		int nodes = onEdt(() -> schematic().getDiagram().getNodes().size());
 		assertTrue(nodes >= 10, "expected sample nodes, got " + nodes);
 		if (!editor()) {
-			List<String> names = harness.getContext().getAllSchematicVariableNames();
+			List<String> names = scaffold.getContext().getAllSchematicVariableNames();
 			assertTrue(names.contains("C_SAC041"), () -> "collectAllSchematicVariables gave " + names);
 		}
 	}
@@ -192,17 +192,17 @@ class SchematicViewUiTest
 	void dateComboListsTimeWindowsThenMonthsWithoutOpeningDialog() throws Exception {
 		JComboBox<String> dates = onEdt(() -> schematic().getDateCombo().getDateList());
 		assertEquals("Add...", onEdt(() -> dates.getItemAt(0)));
-		assertEquals(HarnessFrame.SAMPLE_TIME_WINDOW, onEdt(() -> dates.getItemAt(1)));
+		assertEquals(ScaffoldFrame.SAMPLE_TIME_WINDOW, onEdt(() -> dates.getItemAt(1)));
 		assertEquals(FIRST_MONTH, onEdt(() -> dates.getItemAt(2)));
 		flushEdt();
-		assertEquals(0, harness.getPresenter().countEvents("launchDialog"),
+		assertEquals(0, scaffold.getPresenter().countEvents("launchDialog"),
 				"populating the combo must not open the Add Time Window dialog");
 	}
 
 	@Test
 	void selectingMonthWritesValuesForEachSelectedStudy() throws Exception {
-		runOnEdt(() -> harness.selectDate(FIRST_MONTH));
-		assertEquals(FIRST_MONTH, harness.getContext().getSelectedDateOption());
+		runOnEdt(() -> scaffold.selectDate(FIRST_MONTH));
+		assertEquals(FIRST_MONTH, scaffold.getContext().getSelectedDateOption());
 
 		ShapeNode sac = onEdt(() -> node(schematic().getDiagram(), "C_SAC041"));
 		String alt0 = format(SampleData.expectedValue("c_sac041", 0, 0), 0, "CFS");
@@ -217,19 +217,19 @@ class SchematicViewUiTest
 
 	@Test
 	void deselectingStudyClearsItsValues() throws Exception {
-		runOnEdt(() -> harness.selectDate(FIRST_MONTH));
+		runOnEdt(() -> scaffold.selectDate(FIRST_MONTH));
 		ShapeNode sac = onEdt(() -> node(schematic().getDiagram(), "C_SAC041"));
 		String alt0 = format(SampleData.expectedValue("c_sac041", 0, 0), 0, "CFS");
 		waitForValue(sac, 0, alt0);
 		waitForValue(sac, 1, format(SampleData.expectedValue("c_sac041", 1, 0), 0, "CFS"));
 
-		// Untick "Alt 1" in the harness Controls tab, as a user would
-		runOnEdt(() -> findAll(harness.getContentPane(), JCheckBox.class).stream()
+		// Untick "Alt 1" in the scaffold Controls tab, as a user would
+		runOnEdt(() -> findAll(scaffold.getContentPane(), JCheckBox.class).stream()
 				.filter(b -> "Alt 1".equals(b.getText()))
 				.findFirst()
 				.orElseThrow(() -> new AssertionError("No Alt 1 checkbox"))
 				.doClick());
-		assertFalse(harness.getContext().getSelectedStudy(1));
+		assertFalse(scaffold.getContext().getSelectedStudy(1));
 
 		waitForValue(sac, 1, "");
 		waitForValue(sac, 0, alt0);
@@ -237,8 +237,8 @@ class SchematicViewUiTest
 
 	@Test
 	void diffModeShowsAltMinusBase() throws Exception {
-		harness.getContext().setMode(SchematicContext.DIFF);
-		runOnEdt(() -> harness.selectDate(FIRST_MONTH));
+		scaffold.getContext().setMode(SchematicContext.DIFF);
+		runOnEdt(() -> scaffold.selectDate(FIRST_MONTH));
 
 		ShapeNode banks = onEdt(() -> node(schematic().getDiagram(), "D_BANKS"));
 		double diff = SampleData.expectedValue("d_banks", 1, 0) - SampleData.expectedValue("d_banks", 0, 0);
@@ -255,7 +255,7 @@ class SchematicViewUiTest
 	@Test
 	void decimalPlacesPreferenceIsApplied() throws Exception {
 		prefs.putInt("decimalPlaces", 2);
-		runOnEdt(() -> harness.selectDate(FIRST_MONTH));
+		runOnEdt(() -> scaffold.selectDate(FIRST_MONTH));
 		ShapeNode jones = onEdt(() -> node(schematic().getDiagram(), "D_JONES"));
 		String expected = format(SampleData.expectedValue("d_jones", 0, 0), 2, "CFS");
 		waitForValue(jones, 0, expected);
@@ -263,7 +263,7 @@ class SchematicViewUiTest
 
 	@Test
 	void selectingTimeWindowShowsLongTermAverage() throws Exception {
-		runOnEdt(() -> harness.selectDate(HarnessFrame.SAMPLE_TIME_WINDOW));
+		runOnEdt(() -> scaffold.selectDate(ScaffoldFrame.SAMPLE_TIME_WINDOW));
 		ShapeNode sac = onEdt(() -> node(schematic().getDiagram(), "C_SAC041"));
 		waitUntil("long-term average on C_SAC041", () -> valueText(sac, 0).filter(s -> s.endsWith("CFS")).isPresent());
 
@@ -278,10 +278,10 @@ class SchematicViewUiTest
 
 	@Test
 	void forwardAndBackwardStepThroughMonths() throws Exception {
-		runOnEdt(() -> harness.selectDate(FIRST_MONTH));
+		runOnEdt(() -> scaffold.selectDate(FIRST_MONTH));
 		click("Forward");
 		assertEquals(SECOND_MONTH, onEdt(() -> schematic().getDateCombo().getDateList().getSelectedItem()));
-		assertEquals(SECOND_MONTH, harness.getContext().getSelectedDateOption());
+		assertEquals(SECOND_MONTH, scaffold.getContext().getSelectedDateOption());
 		click("Backward");
 		assertEquals(FIRST_MONTH, onEdt(() -> schematic().getDateCombo().getDateList().getSelectedItem()));
 	}
@@ -305,26 +305,26 @@ class SchematicViewUiTest
 	@Test
 	void zoomToRectangleTogglesCustomBehavior() throws Exception {
 		click("Zoom to Rectangular");
-		assertTrue(harness.getContext().zoomToRect());
+		assertTrue(scaffold.getContext().zoomToRect());
 		assertEquals(Behavior.Custom, onEdt(() -> schematic().getDiagramView().getBehavior()));
 		click("Zoom to Rectangular");
-		assertFalse(harness.getContext().zoomToRect());
+		assertFalse(scaffold.getContext().zoomToRect());
 		assertNotEquals(Behavior.Custom, onEdt(() -> schematic().getDiagramView().getBehavior()));
 	}
 
 	@Test
 	void magnifierToggles() throws Exception {
 		click("Magnifier");
-		assertTrue(harness.getContext().showMagnifier());
+		assertTrue(scaffold.getContext().showMagnifier());
 		click("Magnifier");
-		assertFalse(harness.getContext().showMagnifier());
+		assertFalse(scaffold.getContext().showMagnifier());
 	}
 
 	@Test
 	void tafTypeTogglesMonthlyFlagAndPreference() throws Exception {
-		boolean before = harness.getContext().isTAFMonthly();
+		boolean before = scaffold.getContext().isTAFMonthly();
 		click("TAF Type");
-		waitUntil("TAF monthly flag flipped", () -> harness.getContext().isTAFMonthly() != before);
+		waitUntil("TAF monthly flag flipped", () -> scaffold.getContext().isTAFMonthly() != before);
 		assertEquals(!before, prefs.getBoolean("ismonthlytaf", before));
 	}
 
@@ -333,9 +333,9 @@ class SchematicViewUiTest
 		click("Decimal");
 		waitUntil("Set Decimal Places dialog", () -> showingDialog("Set Decimal Places").isPresent());
 		Dialog dialog = onEdt(() -> showingDialog("Set Decimal Places").orElseThrow());
-		assertSame(harness, dialog.getOwner(), "dialog should be owned by the schematic's window");
+		assertSame(scaffold, dialog.getOwner(), "dialog should be owned by the schematic's window");
 		assertTrue(dialog.isModal());
-		assertEquals(1, harness.getPresenter().countEvents("launchDialog"));
+		assertEquals(1, scaffold.getPresenter().countEvents("launchDialog"));
 	}
 
 	@Test
@@ -353,7 +353,7 @@ class SchematicViewUiTest
 
 	@Test
 	void addTimeWindowDialogAddsNewWindow() throws Exception {
-		runOnEdt(() -> harness.selectDate("Add..."));
+		runOnEdt(() -> scaffold.selectDate("Add..."));
 		waitUntil("Add Time Window dialog", () -> showingDialog("Add Time Window").isPresent());
 		runOnEdt(() -> {
 			Dialog dialog = showingDialog("Add Time Window").orElseThrow();
@@ -364,8 +364,8 @@ class SchematicViewUiTest
 		});
 		String added = "OCT1922 - SEP2003";
 		waitUntil("dialog closed", () -> showingDialog("Add Time Window").isEmpty());
-		assertTrue(harness.getContext().getSchematicTwSelections().contains(added),
-				() -> "time windows: " + harness.getContext().getSchematicTwSelections());
+		assertTrue(scaffold.getContext().getSchematicTwSelections().contains(added),
+				() -> "time windows: " + scaffold.getContext().getSchematicTwSelections());
 		assertEquals(added, onEdt(() -> schematic().getDateCombo().getDateList().getSelectedItem()));
 		String file = Files.readString(tempDir.resolve(MockSchematicDataSource.TW_FILE), StandardCharsets.UTF_8);
 		assertTrue(file.contains(added), "time-window file should contain the new window: " + file);
@@ -374,7 +374,7 @@ class SchematicViewUiTest
 	@Test
 	void saveAsPdfOpensOptionsDialog() throws Exception {
 		File pdf = tempDir.resolve("export.pdf").toFile();
-		harness.getPresenter().queueFileDialogResult(pdf.getAbsolutePath());
+		scaffold.getPresenter().queueFileDialogResult(pdf.getAbsolutePath());
 		click("Save As");
 		waitUntil("PDF Options dialog", () -> showingDialog("PDF Options").isPresent());
 		runOnEdt(() -> button(showingDialog("PDF Options").orElseThrow(), "OK").doClick());
@@ -402,24 +402,24 @@ class SchematicViewUiTest
 		ShapeNode jones = onEdt(() -> node(schematic().getDiagram(), "D_JONES"));
 		assertTrue(onEdt(jones::getSelected), "match should be selected");
 		assertEquals(1, (int) onEdt(() -> schematic().getDiagram().getSelection().getNodes().size()));
-		waitUntil("properties show the match", () -> "D_JONES".equals(harness.getPropertiesModel().getValueAt(0, 1)));
+		waitUntil("properties show the match", () -> "D_JONES".equals(scaffold.getPropertiesModel().getValueAt(0, 1)));
 		assertTrue(onEdt(() -> schematic().getSearchText().isLastSearchFound()));
 	}
 
 	@Test
 	void searchScrollsOffscreenMatchIntoView() throws Exception {
 		// Zoom in until D_BANKS (bottom row) is off screen
-		for (int i = 0; i < 6 && onEdt(harness::visibleNodeNames).contains("D_BANKS"); i++) {
+		for (int i = 0; i < 6 && onEdt(scaffold::visibleNodeNames).contains("D_BANKS"); i++) {
 			click("Zoom In");
 			flushEdt();
 		}
-		assertFalse(onEdt(harness::visibleNodeNames).contains("D_BANKS"), "precondition: D_BANKS off screen");
+		assertFalse(onEdt(scaffold::visibleNodeNames).contains("D_BANKS"), "precondition: D_BANKS off screen");
 		DiagramView view = schematic().getDiagramView();
 		float zoomBefore = onEdt(view::getZoomFactor);
 		String before = onEdt(() -> geometry("D_BANKS"));
 
 		search("banks");
-		waitUntil("D_BANKS scrolled into view", () -> harness.visibleNodeNames().contains("D_BANKS"),
+		waitUntil("D_BANKS scrolled into view", () -> scaffold.visibleNodeNames().contains("D_BANKS"),
 				() -> "before search: " + before + "; after: " + geometry("D_BANKS"));
 		assertEquals(zoomBefore, onEdt(view::getZoomFactor), 0.01f, "search should scroll, not change zoom");
 	}
@@ -431,13 +431,13 @@ class SchematicViewUiTest
 				+ " visibleRect=" + view.deviceToDoc(view.getVisibleRect())
 				+ " " + nodeText + "=" + node(schematic().getDiagram(), nodeText).getBounds()
 				+ " diagramBounds=" + schematic().getDiagram().getBounds()
-				+ " visibleNodes=" + harness.visibleNodeNames();
+				+ " visibleNodes=" + scaffold.visibleNodeNames();
 	}
 
 	@Test
 	void repeatedSearchCyclesThroughMatchesAndSkipsLabels() throws Exception {
 		// Put value labels on the diagram; their text ("1234 CFS") must never be a search hit
-		runOnEdt(() -> harness.selectDate(FIRST_MONTH));
+		runOnEdt(() -> scaffold.selectDate(FIRST_MONTH));
 		waitForValue(onEdt(() -> node(schematic().getDiagram(), "C_SAC041")), 0,
 				format(SampleData.expectedValue("c_sac041", 0, 0), 0, "CFS"));
 
@@ -480,11 +480,11 @@ class SchematicViewUiTest
 	void selectionPopulatesPropertiesModel() throws Exception {
 		ShapeNode sac = onEdt(() -> node(schematic().getDiagram(), "C_SAC041"));
 		schematic().getSelectionProvider().setSelection(List.of(sac));
-		waitUntil("properties rows", () -> harness.getPropertiesModel().getRowCount() == 3);
-		assertEquals("C_SAC041", onEdt(() -> harness.getPropertiesModel().getValueAt(0, 1)));
-		String incoming = (String) onEdt(() -> harness.getPropertiesModel().getValueAt(1, 1));
+		waitUntil("properties rows", () -> scaffold.getPropertiesModel().getRowCount() == 3);
+		assertEquals("C_SAC041", onEdt(() -> scaffold.getPropertiesModel().getValueAt(0, 1)));
+		String incoming = (String) onEdt(() -> scaffold.getPropertiesModel().getValueAt(1, 1));
 		assertTrue(incoming.contains("C_KSWCK") && incoming.contains("C_FTHRBL") && incoming.contains("C_NIMBUS"), incoming);
-		String outgoing = (String) onEdt(() -> harness.getPropertiesModel().getValueAt(2, 1));
+		String outgoing = (String) onEdt(() -> scaffold.getPropertiesModel().getValueAt(2, 1));
 		assertTrue(outgoing.contains("D_BANKS") && outgoing.contains("D_JONES"), outgoing);
 	}
 
@@ -495,14 +495,14 @@ class SchematicViewUiTest
 		File xml = tempDir.resolve("roundtrip.xml").toFile();
 		int nodes = onEdt(() -> schematic().getDiagram().getNodes().size());
 
-		harness.getPresenter().queueFileDialogResult(xml.getAbsolutePath());
+		scaffold.getPresenter().queueFileDialogResult(xml.getAbsolutePath());
 		click("Save As");
 		assertTrue(xml.isFile() && xml.length() > 0, "Save As should write " + xml);
 
 		runOnEdt(() -> schematic().getDiagram().clearAll());
 		assertEquals(0, (int) onEdt(() -> schematic().getDiagram().getNodes().size()));
 
-		harness.getPresenter().queueFileDialogResult(xml.getAbsolutePath());
+		scaffold.getPresenter().queueFileDialogResult(xml.getAbsolutePath());
 		click("Open");
 		waitUntil("diagram reloaded", () -> schematic().getDiagram().getNodes().size() == nodes);
 	}
@@ -510,7 +510,7 @@ class SchematicViewUiTest
 	@Test
 	void saveAsSvgExports() throws Exception {
 		File svg = tempDir.resolve("export.svg").toFile();
-		harness.getPresenter().queueFileDialogResult(svg.getAbsolutePath());
+		scaffold.getPresenter().queueFileDialogResult(svg.getAbsolutePath());
 		click("Save As");
 		assertTrue(svg.isFile(), "SVG export should write " + svg);
 		String content = Files.readString(svg.toPath(), StandardCharsets.UTF_8);
@@ -520,7 +520,7 @@ class SchematicViewUiTest
 	@Test
 	void cancelledFileDialogDoesNothing() throws Exception {
 		int nodes = onEdt(() -> schematic().getDiagram().getNodes().size());
-		harness.getPresenter().queueFileDialogResult(HarnessPresenter.NO_FILE);
+		scaffold.getPresenter().queueFileDialogResult(ScaffoldPresenter.NO_FILE);
 		click("Open");
 		flushEdt();
 		assertEquals(nodes, (int) onEdt(() -> schematic().getDiagram().getNodes().size()));
