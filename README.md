@@ -6,13 +6,41 @@ JDiagram was extracted from the WRIMS GUI repository into a standalone repositor
 
 This README documents the initial migration and provides historical references for future developers.
 
+## UI Test Scaffold
+
+`dwr-schematic-swing` has a `scaffold` source set (not included in the published jar) that runs the Swing UI against
+fake data: an in-memory `SchematicCore`/`SchematicDataSource`, a scripted `PlatformHarness`, and a small built-in
+sample schematic with synthetic monthly series for four studies.
+
+**Launch it manually** (IntelliJ: use the shared *Scaffold* run configurations):
+
+```
+gradlew :dwr-schematic-swing:runScaffold                              # SchematicView (read-only)
+gradlew :dwr-schematic-swing:runScaffold -PscaffoldArgs="--editor"     # SchematicEditor
+gradlew :dwr-schematic-swing:runScaffold -PscaffoldArgs="--dir C:/temp/scaffold"
+```
+
+The side panel has controls for units, Base/Diff mode, selected studies and debug flags, plus Overview,
+Properties and an event log of every host/presenter callback. Add `-PmindfusionLicenseKey=...` to run licensed.
+
+**Run the automated UI tests** (open real windows, so they need a desktop session; they are tagged `ui` and
+excluded from `gradlew test` and CI):
+
+```
+gradlew :dwr-schematic-swing:uiTest
+```
+
+`SchematicViewUiTest` covers the toolbar, date selection and value labels, diff mode, decimals, long-term
+averages, zoom/magnifier, search, selection/properties and open/save. `SchematicEditorUiTest` re-runs all of those
+against `SchematicEditor` and adds editor checks (toolbar, edit setup, copy, align, delete/undo).
+
 ## Migration History
 
 ### October 29, 2026 — Initial Repository Extraction
 
 **What was done**
 
-- Migrated the complete `jdiagram` module from the `wrims-gui` repository into the standalone `jdiagram` repository.
+- Migrated the complete `jdiagram` module from the `wrims-gui` repository into the standalone `dwr-schematic` repository.
 - Preserved the original source code, directory structure, configuration files, and resources.
 - Performed a file-level comparison between the original module and the standalone repository to verify migration integrity.
 
@@ -22,7 +50,7 @@ This README documents the initial migration and provides historical references f
 
 **Destination Repository**
 
-[Standalone JDiagram — Initial Commit](https://github.com/CentralValleyModeling/jdiagram/tree/a569f1490494b47d9ba6ca3e4d8f3145024376f1)
+[Standalone DWR-Schematic — Initial Commit](https://github.com/CentralValleyModeling/DWR-Schematic/tree/a569f1490494b47d9ba6ca3e4d8f3145024376f1)
 
 **Verification**
 
@@ -39,11 +67,11 @@ The JDiagram module was successfully migrated to the standalone repository with 
 
 The following references provide traceability to the original implementation and the extracted version:
 
-| Reference | Commit |
-|---|---|
-| Original WRIMS GUI module | `53a4af02` |
-| Standalone JDiagram repository | `a569f149` |
-| Migration verification date | October 29, 2026 |
+| Reference                           | Commit |
+|-------------------------------------|---|
+| Original WRIMS GUI module           | `53a4af02` |
+| Standalone DWR-Schematic repository | `a569f149` |
+| Migration verification date         | October 29, 2026 |
 
 Future developers can use these references to review the original implementation, understand the initial extraction, and trace subsequent changes.
 

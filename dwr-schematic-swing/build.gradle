@@ -1,0 +1,67 @@
+plugins {
+    id 'library.deps-conventions'
+    id 'library.java-conventions'
+    id 'library.publishing-conventions'
+}
+
+// Interactive test scaffold: fake host/data source + a launcher frame. Kept out of the published jar.
+sourceSets {
+    scaffold {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    test {
+        compileClasspath += sourceSets.scaffold.output
+        runtimeClasspath += sourceSets.scaffold.output
+    }
+}
+
+configurations {
+    scaffoldImplementation.extendsFrom implementation
+    scaffoldRuntimeOnly.extendsFrom runtimeOnly
+}
+
+dependencies {
+    implementation fileTree(dir: '../dwr-schematic-core/src/main/resources/jars/', include: ['jdiagram-4.3.1.jar'])
+
+    implementation project(":dwr-schematic-core")
+
+    implementation(libs.hec.monolith)
+}
+
+def licenseKeyProperty = 'wrims.mindfusion.licenseKey'
+
+tasks.register('runScaffold', JavaExec) {
+    group = 'application'
+    description = 'Launches the interactive Swing UI scaffold. Use -PscaffoldArgs="--editor" to open the SchematicEditor.'
+    classpath = sourceSets.scaffold.runtimeClasspath
+    mainClass = 'gov.ca.water.schematic.swing.scaffold.ScaffoldApp'
+    def scaffoldArgs = findProperty('scaffoldArgs')?.toString()?.trim()
+    if (scaffoldArgs) {
+        args scaffoldArgs.split(/\s+/)
+    }
+    def key = findProperty('mindfusionLicenseKey')?.toString()
+    if (key) {
+        systemProperty licenseKeyProperty, key
+    }
+}
+
+// UI tests open real windows; keep them out of the default `test` task (which also runs in CI)
+// and run them on demand with `gradlew :dwr-schematic-swing:uiTest`.
+test {
+    useJUnitPlatform {
+        excludeTags 'ui'
+    }
+}
+
+tasks.register('uiTest', Test) {
+    group = 'verification'
+    description = 'Runs the Swing UI smoke tests (requires a display).'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'ui'
+    }
+    shouldRunAfter test
+    systemProperty 'java.awt.headless', 'false'
+}

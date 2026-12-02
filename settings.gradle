@@ -1,7 +1,6 @@
-rootProject.name = "jdiagram"
-include 'jdiagram-legacy'
-include 'jdiagram-swing'
-include 'jdiagram-core'
+rootProject.name = "dwr-schematic"
+include 'dwr-schematic-swing'
+include 'dwr-schematic-core'
 
 
 // If there is no gradle.properties when Gradle starts up, copy the template into place
